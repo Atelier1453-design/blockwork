@@ -1,0 +1,42 @@
+// ver.126：型塗りを「パウンドの型 ×◯本」にまとめる
+const {open}=require('./setup.js'); const {check}=require('./ovf.js');
+const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddda/scratchpad/';
+(async()=>{ for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
+ const {b,p,errs}=await open({viewport:vp}); console.log('=== ',vp.width);
+ await p.evaluate(()=>{ __debug.state.blockworkValue=null; });
+ await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.click('.nav button[data-view="blockwork"]'); await p.waitForTimeout(2500);
+ let fr = p.frames().find(f=>f!==p.mainFrame());
+ await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='商品').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ document.querySelector('.pcardhead').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('.pbody .chipbtn')][0].click(); }); await p.waitForTimeout(1500);
+ await p.evaluate(()=>{ const st=__debug.state; const v=JSON.parse(st.blockworkValue); const s1=v.staff[0].id;
+   const pr=re=>v.procs.find(x=>re.test(x.label)).id; const kM=pr(/型塗/), kB=pr(/焼/);
+   v.procs.forEach(x=>{ x.days = x.id===kM?{0:1,6:1}:{}; if(x.id===kM) x.pool={on:true,name:'パウンドの型',cat:'パウンドケーキ',total:8}; });
+   const F=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const nextDow=(w,k)=>{const d=new Date(); d.setDate(d.getDate()+1); while(d.getDay()!==w) d.setDate(d.getDate()+1); d.setDate(d.getDate()+7*(k||0)); return F(d)};
+   const mk=(id,name,cat,o)=>Object.assign({id,name,code:id,category:cat,unit:'本',yieldBase:1,multis:[1,2,3],maxMulti:3,stock:200,stockMark:{k:'num',d:F(new Date())},safety:0,active:true,status:'sale',procOrder:[kM,kB],procs:{[kM]:{[s1]:{setup:5,per:5}},[kB]:{[s1]:{setup:0,per:30}}},procLead:{[kM]:1},season:{months:[]},uses:[],dow:{}},o||{});
+   v.categories=['焼き菓子','パウンドケーキ'];
+   v.products=[mk('p1','いちじくパウンド','パウンドケーキ'),mk('p2','レモンパウンド','パウンドケーキ'),mk('p3','抹茶パウンド','パウンドケーキ'),mk('p4','ショコラパウンド','パウンドケーキ'),mk('m1','マドレーヌ','焼き菓子')];
+   v.closedDays=[4]; v.closedDates=[]; v.openDates=[]; v.moves={}; v.lockedDays={}; v.rules=[]; v.range=14; v.startMode='today';
+   v.manualTasks=[{id:'a',date:nextDow(2),pid:'p1',multi:3},{id:'b',date:nextDow(3,1),pid:'p2',multi:2},{id:'c',date:nextDow(5,1),pid:'p3',multi:3},{id:'d',date:nextDow(5,1),pid:'p4',multi:1},{id:'f',date:nextDow(2,1),pid:'p1',multi:3},{id:'e',date:nextDow(3),pid:'m1',multi:1}];
+   st.blockworkValue=JSON.stringify(v); });
+ await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.waitForTimeout(2500);
+ fr = p.frames().find(f=>f!==p.mainFrame());
+ console.log('上の段のチップ:', await fr.evaluate(()=>[...document.querySelectorAll('article.day')].map(d=>d.querySelector('.daylabel').textContent.slice(0,9)+' '+[...d.querySelectorAll('.batchline .chip:not(.add)')].map(c=>c.textContent).join('｜')).filter(x=>/型/.test(x)).join('\n ')));
+ const si=await fr.evaluate(()=>[...document.querySelectorAll('article.day')].findIndex(d=>/パウンドの型/.test(d.innerText)));
+ await fr.evaluate(i=>document.querySelectorAll('article.day')[i].querySelector('.dayopen').click(),si); await p.waitForTimeout(400);
+ console.log('開いた日の型塗りの行:', await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .sprow')].filter(r=>/型塗/.test(r.querySelector('.ptag').textContent)).map(r=>[...r.querySelectorAll('.spchip')].map(c=>c.textContent+(c.className.includes('spwarn')?'[赤]':'')).join(' / ')).join(''),si));
+ await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].find(c=>/パウンドの型/.test(c.textContent)).click(),si); await p.waitForTimeout(400);
+ console.log('押す:', await fr.evaluate(()=>document.querySelector('.pvpanel').innerText.replace(/\n/g,' ').slice(0,220)));
+ if(vp.width===820) await fr.locator('.procview').first().screenshot({path:SP+'v126_pool.png'});
+ await fr.evaluate(()=>[...document.querySelectorAll('.poolsubs .spchip')][0].click()); await p.waitForTimeout(400);
+ console.log('中の商品を押す:', await fr.evaluate(()=>[...document.querySelectorAll('.taskprocs li')].map(li=>li.innerText.split('\n').slice(0,2).join(':')).join(' / ')));
+ console.log('焼きの日:', await fr.evaluate(()=>[...document.querySelectorAll('article.day')].map(d=>d.querySelector('.daylabel').textContent.slice(0,9)+' '+[...d.querySelectorAll('.batchline .chip:not(.add)')].map(c=>c.textContent).filter(t=>/パウンド/.test(t)&&/焼/.test(t)).join('｜')).filter(x=>/パウンド/.test(x)).join(' / ')));
+ console.log('開始日より前:', await fr.evaluate(()=>{const s=[...document.querySelectorAll('details.sidebox>summary')].find(x=>/開始日/.test(x.textContent));return s?s.textContent:'なし'}));
+ await check(fr,'計画');
+ // 工程タブ
+ await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='工程').click(); }); await p.waitForTimeout(400);
+ console.log('工程タブ:', await fr.evaluate(()=>document.querySelector('.poolrow').innerText.replace(/\n/g,' ').slice(0,120)));
+ if(vp.width===820) await fr.locator('.poolrow').first().screenshot({path:SP+'v126_proc.png'});
+ await check(fr,'工程');
+ console.log('errors',errs); await b.close(); } })();
