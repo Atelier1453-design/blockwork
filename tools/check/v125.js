@@ -40,7 +40,7 @@ const {open}=require('./setup.js'); const {check}=require('./ovf.js');
  // 閉じる
  await fr.evaluate(i=>document.querySelectorAll('article.day')[i].querySelector('.dayopen').click(),ti); await p.waitForTimeout(300);
  // 3日の商品：焼きを「この日にやる」→ 仕込みも合わせて動く
- const fi=await fr.evaluate(()=>{const a=[...document.querySelectorAll('article.day')];return a.findIndex(d=>/三日の商品/.test(d.innerText)&&!d.classList.contains('closed'))});
+ const fi=ti;
  await fr.evaluate(i=>document.querySelectorAll('article.day')[i].querySelector('.dayopen').click(),fi); await p.waitForTimeout(400);
  await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].find(x=>/三日の商品/.test(x.textContent)).click(),fi); await p.waitForTimeout(400);
  console.log('三日の商品 はじめ:', await ST());
