@@ -18,7 +18,7 @@ const {open}=require('./setup.js'); const {check}=require('./ovf.js');
    cats.forEach((c,ci)=>{ for(let i=0;i<6;i++) v.products.push(mk('p'+ci+'_'+i,c+'の商品'+(i+1),c)); });
    v.products.push(mk('w','ナッツの生地（仕掛品）','仕掛品',{stock:30,unit:'g',status:'sale'}));
    v.products.push(mk('x','ナッツのクッキー','焼き菓子',{stock:4,uses:[{pid:'w',qty:2}]}));
-   v.lockedDays={[TD]:[{pid:'x',multi:1,made:6,seq:[k]}]}; v.madeLog={};
+   v.closedDays=[]; v.closedDates=[]; v.lockedDays={[TD]:[{pid:'x',multi:1,made:6,seq:[k]}]}; v.madeLog={};
    st.blockworkValue=JSON.stringify(v); });
  await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.waitForTimeout(2500);
  fr = p.frames().find(f=>f!==p.mainFrame());

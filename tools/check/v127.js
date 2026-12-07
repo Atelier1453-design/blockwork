@@ -32,7 +32,7 @@ const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddd
  console.log('開いた日の位置:', await fr.evaluate(i=>{const r=document.querySelectorAll('article.day')[i].getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+' 幅'+Math.round(r.width)},si));
  await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].find(c=>/パウンドの型/.test(c.textContent)).click(),si); await p.waitForTimeout(400);
  console.log('ボタン:', await fr.evaluate(()=>document.querySelector('.poolmv').innerText.replace(/\n/g,' ')));
- if(vp.width===820) await fr.locator('article.day.isopen').screenshot({path:SP+'v127_open.png'});
+ if(vp.width===820) await fr.locator('article.day').nth(si).screenshot({path:SP+'v127_open.png'});
  await check(fr,'計画');
  await fr.evaluate(()=>[...document.querySelectorAll('.poolmv button')].find(x=>/次の日へ/.test(x.textContent)).click()); await p.waitForTimeout(300);
  await fr.evaluate(()=>[...document.querySelectorAll('.pvclose')].find(x=>/閉じて反映/.test(x.textContent)).click()); await p.waitForTimeout(800);
