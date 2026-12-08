@@ -34,6 +34,6 @@ const {open}=require('./setup.js');
    out.push(await fr.evaluate(i=>{ const d=document.querySelectorAll('.day')[i]; return d.querySelector('.daylabel').textContent.slice(0,6)+' '+[...d.querySelectorAll('.procview .sprow')].map(r=>[...r.querySelectorAll('.spchip')].filter(x=>/アイテムA/.test(x.textContent)).map(x=>r.querySelector('.ptag').textContent+(/用/.test(x.textContent)?'('+x.textContent.match(/\d+\/\d+用/)[0]+')':'')).join(',')).filter(Boolean).join(' '); },i));
    await fr.evaluate(i=>document.querySelectorAll('.day')[i].querySelector('.dayopen').click(),i); await p.waitForTimeout(120); }
  console.log(out.filter(x=>/仕込|成形|分割|型|焼/.test(x)).join(' | '));
- console.log('仕事:', await fr.evaluate(()=>[...document.querySelectorAll('.day')].slice(0,7).map(d=>d.querySelector('.daylabel').textContent.slice(0,9)+' '+[...d.querySelectorAll('.barrow')].map(r=>{const n=r.querySelectorAll('.barnum')[0];return n?n.textContent:''}).join('+')).join(' | ')));
+ console.log('仕事:', await fr.evaluate(()=>[...document.querySelectorAll('.day')].slice(0,7).map(d=>d.querySelector('.daylabel').textContent.slice(0,9)+' '+[...d.querySelectorAll('.srow')].map(r=>{const n=r.querySelectorAll('.barnum')[0];return n?n.textContent:''}).join('+')).join(' | ')));
  console.log('品数:', await fr.evaluate(()=>[...document.querySelectorAll('.day')].map(d=>d.querySelector('.daylabel').textContent.slice(0,9)+(d.querySelector('.daysum')?d.querySelector('.daysum').textContent.replace(/\s+/g,''):'休')).join(' ')));
  await b.close(); })();

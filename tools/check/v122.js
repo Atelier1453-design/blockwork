@@ -42,6 +42,7 @@ const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddd
  // 作業できる時間を変える
  await fr.evaluate(()=>document.querySelectorAll('.day')[0].querySelector('.dayopen').click()); await p.waitForTimeout(400);
  const t0=await fr.evaluate(()=>document.querySelectorAll('.day')[0].querySelector('.dayhead').innerText.replace(/\n/g,' '));
+ await fr.evaluate(()=>document.querySelectorAll('.day')[0].querySelector('.worktime').click()); await p.waitForTimeout(400);
  const ins=fr.locator('.finbybox input[type=time]');
  await ins.nth(1).fill('15:00'); await p.waitForTimeout(600);
  const t1=await fr.evaluate(()=>({h:document.querySelectorAll('.day')[0].querySelector('.dayhead').innerText.replace(/\n/g,' '),box:document.querySelector('.finbybox').innerText.replace(/\n/g,' '),adv:(document.querySelector('.finadvice')||{}).innerText}));
@@ -51,6 +52,8 @@ const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddd
  await fr.evaluate(()=>[...document.querySelectorAll('.finbybox button')].find(x=>/自動に戻す/.test(x.textContent)).click()); await p.waitForTimeout(500);
  console.log('自動に戻す:',await fr.evaluate(()=>document.querySelectorAll('.day')[0].querySelector('.dayhead').innerText.replace(/\n/g,' ')));
  await fr.evaluate(()=>document.querySelectorAll('.day')[0].querySelector('.dayopen').click()); await p.waitForTimeout(300);
+ // （ここから下の「過去の日のできた数」は ver.125 でやめた機能なので、ここで終わる）
+ console.log('errors', errs); await b.close(); continue;
  // 過去の日のできた数
  await fr.evaluate(()=>document.querySelector('.pastbox>summary').click()); await p.waitForTimeout(200);
  console.log('過去の日:',await fr.evaluate(()=>document.querySelector('.pastbox').innerText.replace(/\n/g,' ')));

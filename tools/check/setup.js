@@ -6,6 +6,8 @@ exports.open = async function(opts){
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r=>r.abort());
   const p = await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  // TEST_TIME=2026-12-08T12:00:00 のように渡すと、その時刻で動かす（朝5時までは前の日を「今日」にするので、夜中に動かすと日付がずれるテストがある）
+  if(process.env.TEST_TIME) await p.clock.setFixedTime(new Date(process.env.TEST_TIME));
   await p.goto('http://127.0.0.1:8934/index.html'); await p.waitForTimeout(1500);
   await p.evaluate(()=>{
     const D = window.__debug, st = D.state;

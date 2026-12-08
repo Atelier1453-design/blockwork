@@ -1,4 +1,4 @@
-// ver.125：送るときにやる曜日を守る・今日やる・曜日に関係なくやる・作った数を足す・日を開くと上へ・あふれの色
+// ver.125（月曜の昼に動かす前提：TEST_TIME=2026-12-07T12:00:00）：送るときにやる曜日を守る・今日やる・曜日に関係なくやる・作った数を足す・日を開くと上へ・あふれの色
 const {open}=require('./setup.js'); const {check}=require('./ovf.js');
 (async()=>{ for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
  const {b,p,errs}=await open({viewport:vp}); console.log('=== ',vp.width);
