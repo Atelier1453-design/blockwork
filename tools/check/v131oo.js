@@ -35,7 +35,7 @@ const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs butto
  await check(fr,'計画');
  // 休みタブ
  await tab(fr,'休み'); await p.waitForTimeout(500);
- await fr.evaluate(()=>{ [...document.querySelectorAll('.prefbtn')].find(b=>b.textContent==='注文だけの日').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('.prefbtn')].find(b=>b.textContent==='焼き菓子を作らない日').click(); }); await p.waitForTimeout(300);
  console.log('説明:', await fr.evaluate(()=>document.querySelector('.brkrow + p.lead').innerText.slice(0,30)));
  // 12/26 をタップで付ける→もう一度で外す
  const tap=()=>fr.evaluate(()=>{ const box=[...document.querySelectorAll('.calbox')].find(x=>x.querySelector('h5').textContent.includes('12月')); [...box.querySelectorAll('button.cal')].find(x=>x.querySelector('.caln').textContent==='26').click(); });
