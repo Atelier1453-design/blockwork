@@ -1,7 +1,7 @@
 // ver.130：原材料のカテゴリの「選ぶ」・ブロックを正方形に・日付の段（スクロール中は固定）・休みの日数・新しい注文を一番上に
 const {open}=require('./setup.js'); const {check}=require('./ovf.js');
 const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddda/scratchpad/';
-const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t).click(); },t);
+const tab=async(fr,t)=>{ const f=t=>fr.evaluate(t=>{ const b=[...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t); b&&b.click(); return !!b; },t); if(!(await f(t))){ await f('設定'); await new Promise(r=>setTimeout(r,200)); await f(t); } };
 (async()=>{
  for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
  const {b,p,errs}=await open({viewport:vp});
@@ -47,7 +47,7 @@ const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs butto
  await fr.locator('.yearbox').screenshot({path:SP+'v130_year_'+vp.width+'.png'});
  await check(fr,'休み');
  // 注文
- await tab(fr,'注文・イベント'); await p.waitForTimeout(500);
+ await tab(fr,'注文'); await p.waitForTimeout(500);
  await fr.fill('.addbox .evname','テストの注文'); await fr.fill('.addbox input[type=date]','2027-03-01'); await fr.click('.addbox .primary'); await p.waitForTimeout(600);
  console.log('一番上の注文:', await fr.evaluate(()=>document.querySelector('.evtab .pcard').innerText.split('\n').slice(0,2).join(' ')));
  await check(fr,'注文');

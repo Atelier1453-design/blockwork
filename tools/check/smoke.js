@@ -18,7 +18,7 @@ const {open}=require('./setup.js'); const {check}=require('./ovf.js');
   await p.evaluate(()=>{ __debug.state.blockworkValue=null; });
   await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.click('.nav button[data-view="blockwork"]'); await p.waitForTimeout(2500);
   const fr = p.frames().find(f=>f!==p.mainFrame());
-  for (const t of ['計画','在庫','商品','人と時間','休み','店の仕事','工程','注文・イベント','取込','データ']) {
+  for (const t of ['計画','在庫','注文','商品','設定','人と時間','休み','店の仕事','工程','売上の取込','データ']) {
     await fr.evaluate(t=>{ const b=[...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t); b&&b.click(); }, t); await p.waitForTimeout(400);
     await ck(fr, 'ブロックワーク：'+t);
   }

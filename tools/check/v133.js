@@ -1,7 +1,7 @@
 // ver.133：焼き菓子を作らない日（何の日かを書ける）・注文の並べ替え（近い順／遠い順・月ごと）・栄養成分のまとめて入れるで手入力
 const {open}=require('./setup.js'); const {check}=require('./ovf.js');
 const SP=process.env.SP||'/tmp/claude-0/s/821818573031/scratchpad/';
-const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t).click(); },t);
+const tab=async(fr,t)=>{ const f=t=>fr.evaluate(t=>{ const b=[...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t); b&&b.click(); return !!b; },t); if(!(await f(t))){ await f('設定'); await new Promise(r=>setTimeout(r,200)); await f(t); } };
 (async()=>{
  for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
  const {b,p,errs}=await open({viewport:vp});
@@ -36,7 +36,7 @@ const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs butto
  await fr.evaluate(()=>{ [...document.querySelectorAll('.nbkrow')][1].querySelector('.nbkdel').click(); }); await p.waitForTimeout(300);
  console.log('外す:', await p.evaluate(()=>JSON.parse(__debug.state.blockworkValue).orderOnlyDates.join(',')), await why());
  // 注文
- await tab(fr,'注文・イベント'); await p.waitForTimeout(400);
+ await tab(fr,'注文'); await p.waitForTimeout(400);
  const names=()=>fr.evaluate(()=>[...document.querySelectorAll('.evtab .pcard, .evtab .evmonth')].map(x=>x.classList.contains('evmonth')?'【'+x.innerText.replace(/\s+/g,' ')+'】':(x.querySelector('.pcardname').innerText.match(/\d+月の注文\w?/)||['?'])[0]).join(' | '));
  console.log('はじめ:', await names());
  await fr.click('.evsortbtn >> nth=0'); await p.waitForTimeout(200); console.log('逆:', await names());

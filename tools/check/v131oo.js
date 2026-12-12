@@ -1,7 +1,7 @@
 // ver.131：注文だけの日（ケーキだけの日）。焼き菓子はその日に作らず前の営業日までに。注文のケーキと仕掛品は作る
 const {open}=require('./setup.js'); const {check}=require('./ovf.js');
 const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddda/scratchpad/';
-const tab=(fr,t)=>fr.evaluate(t=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t).click(); },t);
+const tab=async(fr,t)=>{ const f=t=>fr.evaluate(t=>{ const b=[...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t); b&&b.click(); return !!b; },t); if(!(await f(t))){ await f('設定'); await new Promise(r=>setTimeout(r,200)); await f(t); } };
 (async()=>{
  for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
  const {b,p,errs}=await open({viewport:vp});

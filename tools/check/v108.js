@@ -42,7 +42,7 @@ const SP=process.env.SP||'/tmp';
  await fr.evaluate(()=>{ document.querySelector('.day .dayopen').click(); }); await p.waitForTimeout(400);
  console.log('top chips after close:', await topChips());
  // 注文・イベント
- await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='注文・イベント').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='注文').click(); }); await p.waitForTimeout(300);
  await fr.evaluate(()=>{ const i=document.querySelector('.evtab .addbox input.evname'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'山田さん'); i.dispatchEvent(new Event('input',{bubbles:true})); }); await p.waitForTimeout(100);
  await fr.evaluate(()=>{ [...document.querySelectorAll('.evtab .addbox button')].find(b=>b.textContent.includes('追加')).click(); }); await p.waitForTimeout(400);
  console.log('kinds:', await fr.evaluate(()=>[...document.querySelectorAll('.evform .evrow')][0].innerText.replace(/\s+/g,' ')));

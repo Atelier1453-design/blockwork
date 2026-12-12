@@ -35,7 +35,7 @@ const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddd
  console.log('開始日より前:', await fr.evaluate(()=>{const s=[...document.querySelectorAll('details.sidebox>summary')].find(x=>/開始日/.test(x.textContent));return s?s.textContent:'なし'}));
  await check(fr,'計画');
  // 工程タブ
- await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='工程').click(); }); await p.waitForTimeout(400);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='設定').click(); }); await p.waitForTimeout(200); await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='工程').click(); }); await p.waitForTimeout(400);
  console.log('工程タブ:', await fr.evaluate(()=>document.querySelector('.poolrow').innerText.replace(/\n/g,' ').slice(0,120)));
  if(vp.width===820) await fr.locator('.poolrow').first().screenshot({path:SP+'v126_proc.png'});
  await check(fr,'工程');

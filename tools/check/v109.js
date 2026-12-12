@@ -58,7 +58,7 @@ const SP=process.env.SP||'/tmp';
  await fr.evaluate(()=>{ document.querySelector('.pvclose').click(); }); await p.waitForTimeout(500);
  console.log('after close: moves', await p.evaluate(()=>Object.keys(JSON.parse(__debug.state.blockworkValue).moves||{}).length), 'day1 chips:', await fr.evaluate(()=>[...document.querySelector('.day .procview').querySelectorAll('.spchip')].map(x=>x.textContent).filter(t=>/フィナンシェ/.test(t)).length));
  // 指定焼き菓子
- await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='注文・イベント').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()==='注文').click(); }); await p.waitForTimeout(300);
  await fr.evaluate(()=>{ const i=document.querySelector('.evtab .addbox input.evname'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'山田さん'); i.dispatchEvent(new Event('input',{bubbles:true})); }); await p.waitForTimeout(100);
  await fr.evaluate(()=>{ [...document.querySelectorAll('.evtab .addbox button')].find(b=>b.textContent.includes('追加')).click(); }); await p.waitForTimeout(400);
  await fr.evaluate(()=>{ [...document.querySelectorAll('.evform .prefbtn')].find(b=>b.textContent==='指定焼き菓子').click(); }); await p.waitForTimeout(300);
