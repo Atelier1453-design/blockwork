@@ -1179,6 +1179,11 @@
   .kp-list button{text-align:left; font-family:inherit; font-size:15px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer;}
   .kp-list button small{display:block; font-size:12px; color:var(--ink-soft);}
   .kp-script{width:100%; height:120px; font-family:monospace; font-size:16px;}
+  .pkg-skip{display:block; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);}
+  .pkg-skip-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:5px 0;}
+  .pkg-skip-row > span{color:var(--ink);}
+  .pkg-skip-row small{display:block; font-size:12.5px; color:var(--ink-soft);}
+  .pkg-skip-row .btn{flex:none;}
   .card.section-card.fold-card{padding:0;}
   .fold-card > h3.gm-fold, .fold-card > h3.set-head{padding:18px 22px; -webkit-tap-highlight-color:transparent;}
   .fold-card > .gm-foldbody{margin-top:0; padding:0 22px 18px;}
@@ -1453,7 +1458,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.137</div>
+      <div class="brand-ver">ver.138</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -6902,35 +6907,88 @@
     var note = pkgBoxNote();
     var set = giftSetOf(box);
     var accs = gmAccessories(box).filter(function(a){ return !a._set; });
-    if(!set || !accs.length){
+    var skipped = pkgSetSkipped(box, set, accs);
+    if(!set || (!accs.length && !skipped.length)){
       note.innerHTML = '「' + escapeHtml(box.name) + '」のギフトのセットは<b>未設定です</b>。留め具・飾り・手提げなどは、これまでどおり手で入れてください（原材料マスタでこの器の「ギフトのセット」を決めると、次から自動で入ります）。';
       note.hidden = false;
       return;
     }
     var have = {};
     [].forEach.call(body.querySelectorAll('tr'), function(r){ var n = (r.dataset.materialName || '').trim(); if(n) have[n] = 1; });
-    var after = tr, added = [];
+    var added = [];
     pkgFilling = true;
     try{
       accs.forEach(function(a){
         if(have[a.name]) return;
-        var nr = makeRow('pkg');
-        nr.dataset.fromBox = tr.dataset.rid;
-        nr.classList.add('row-auto');
-        after.parentNode.insertBefore(nr, after.nextSibling); after = nr;
-        nr.querySelector('.row-qty').value = gmAccQty(a, box);
-        nr.querySelector('.row-name').value = a.name;
-        setRowMaterial(nr, a.name);
-        if(giftNoPriceOf(a)) setRowFree(nr, true);
-        nr.querySelector('.row-qty').addEventListener('change', function(){ nr.dataset.touched = '1'; });
+        pkgAddSetRow(tr, a, gmAccQty(a, box));
         added.push(giftRoleName(giftRoleOf(a)) + '：' + a.name);
       });
     } finally { pkgFilling = false; }
-    note.innerHTML = '「' + escapeHtml(box.name) + '」のギフトのセットから、' + (added.length ? added.length + 'つ入れました（' + escapeHtml(added.join('、')) + '）。いらないものは ✕ で消し、数は直せます。値段に入れない添えものは「0円」になっています。' : '入れるものは、もう全部入っていました。');
+    note.innerHTML = '「' + escapeHtml(box.name) + '」のギフトのセットから、' + (added.length ? added.length + 'つ入れました（' + escapeHtml(added.join('、')) + '）。いらないものは ✕ で消し、数は直せます。値段に入れない添えものは「0円」になっています。' : '入れるものは、もう全部入っていました。') +
+      pkgSkippedHtml(skipped.filter(function(x){ return !have[x.m.name]; }));
     note.hidden = false;
+    note.dataset.box = box.id;
     state.calcDirty = true;
     try{ saveCalcDraft(); }catch(e){}
   }
+  // 器のセットから1行入れる（入れた行は器の行のすぐ下・セットの順）
+  function pkgAddSetRow(tr, a, qty){
+    var body = document.getElementById('pkg-body');
+    var after = tr, nx = tr.nextElementSibling;
+    while(nx && nx.dataset.fromBox === tr.dataset.rid){ after = nx; nx = nx.nextElementSibling; }
+    var nr = makeRow('pkg');
+    nr.dataset.fromBox = tr.dataset.rid;
+    nr.classList.add('row-auto');
+    body.insertBefore(nr, after.nextSibling);
+    nr.querySelector('.row-qty').value = qty;
+    nr.querySelector('.row-name').value = a.name;
+    setRowMaterial(nr, a.name);
+    if(giftNoPriceOf(a)) setRowFree(nr, true);
+    nr.querySelector('.row-qty').addEventListener('change', function(){ nr.dataset.touched = '1'; });
+    return nr;
+  }
+  // セットに入っているのに入れなかったもの（と、そのわけ）
+  function pkgSetSkipped(box, set, accs){
+    var out = [], ev = gmEvent();
+    if(!set) return out;
+    var used = {}; accs.forEach(function(a){ used[a.id] = 1; });
+    giftSlots().forEach(function(k){
+      var rows = (set[k] || []).filter(function(r){ return r.id !== 'set'; });
+      var one = GIFT_ONE_ROLES.indexOf(k) >= 0;
+      var slotUsed = (set[k] || []).some(function(r){ return used[r.id] || (r.id === 'set' && r.on); });
+      rows.forEach(function(r){
+        if(used[r.id]) return;
+        var m = giftMatById(r.id);
+        if(!m) return;
+        var why = null;
+        if(!giftUseOf(m)) why = '原材料マスタで「ギフト用」のチェックが外れています';
+        else if(!giftUsableIn(m, ev)) why = giftEventsOf(m).join('・') + '用（行事のタグ）なので、ふだんのギフトには入れていません';
+        else if(one && slotUsed) return;   // ほかのもの（◉ふだん）を使っている
+        else if(one) why = '器のセットで「ふだん使う（◉）」が選ばれていません';
+        else if(!r.on) why = '器のセットで「ふだん使う（☑）」が外れています';
+        if(why) out.push({k:k, m:m, qty:Number(r.qty) || 0, why:why});
+      });
+    });
+    return out;
+  }
+  function pkgSkippedHtml(list){
+    if(!list.length) return '';
+    return '<span class="pkg-skip"><b>入れなかったもの</b>' + list.map(function(x){
+      return '<span class="pkg-skip-row"><span>' + escapeHtml(giftRoleName(x.k)) + '：' + escapeHtml(x.m.name) + '<small>' + escapeHtml(x.why) + '</small></span><button type="button" class="btn btn-sm" data-skip-add="' + escapeHtml(x.m.id) + '" data-skip-qty="' + x.qty + '">入れる</button></span>';
+    }).join('') + '</span>';
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('#pkg-boxnote [data-skip-add]'); if(!b) return;
+    var note = document.getElementById('pkg-boxnote'), m = giftMatById(b.dataset.skipAdd); if(!m) return;
+    var tr = [].find.call(document.querySelectorAll('#pkg-body tr'), function(r){ return r.dataset.boxAuto && (materialOrWip(r.dataset.boxAuto) || {}).id === note.dataset.box; });
+    if(!tr) return;
+    pkgFilling = true;
+    try{ pkgAddSetRow(tr, m, Number(b.dataset.skipQty) || 1); } finally { pkgFilling = false; }
+    var row = b.closest('.pkg-skip-row'); if(row) row.remove();
+    var wrap = note.querySelector('.pkg-skip'); if(wrap && !wrap.querySelector('.pkg-skip-row')) wrap.remove();
+    state.calcDirty = true; recalc();
+    try{ saveCalcDraft(); }catch(err){}
+  });
   function pkgBoxNote(){
     var n = document.getElementById('pkg-boxnote');
     if(!n){ n = document.createElement('p'); n.id = 'pkg-boxnote'; n.className = 'hint pkg-boxnote'; var ts = document.getElementById('pkg-body').closest('.table-scroll'); ts.parentNode.insertBefore(n, ts.nextSibling); }
