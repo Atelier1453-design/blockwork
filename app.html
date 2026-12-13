@@ -1169,6 +1169,16 @@
   .gm-cands .gm-cat{white-space:normal; font-size:12px; color:var(--ink-faint); margin-left:6px;}
   h3.gm-fold{cursor:pointer; display:flex; align-items:center; gap:8px; user-select:none; -webkit-user-select:none; margin:0 !important;}
   /* 折りたたみのカードは、上の帯（見出しの行）全体を押せるようにする */
+  .mm-buyurl{display:flex; gap:6px; align-items:center;}
+  .mm-buyurl input{flex:1; min-width:0;}
+  .mm-fetched{background:#fbf3dc; border:1px solid #e6cf8f; border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:14px; line-height:1.6; color:var(--ink);}
+  .mm-fetched b{font-size:15px;}
+  .kp-src{display:block; font-size:12.5px; color:var(--ink-soft); word-break:break-all;}
+  .kp-info{background:#fbf3dc; border:1px solid #e6cf8f; border-radius:10px; padding:10px 12px; margin:6px 0 10px; font-size:14px; line-height:1.6;}
+  .kp-list{display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:40vh; overflow:auto;}
+  .kp-list button{text-align:left; font-family:inherit; font-size:15px; padding:9px 12px; border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer;}
+  .kp-list button small{display:block; font-size:12px; color:var(--ink-soft);}
+  .kp-script{width:100%; height:120px; font-family:monospace; font-size:16px;}
   .card.section-card.fold-card{padding:0;}
   .fold-card > h3.gm-fold, .fold-card > h3.set-head{padding:18px 22px; -webkit-tap-highlight-color:transparent;}
   .fold-card > .gm-foldbody{margin-top:0; padding:0 22px 18px;}
@@ -1443,7 +1453,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.136</div>
+      <div class="brand-ver">ver.137</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -2354,6 +2364,22 @@
         </div>
         <p class="hint" id="data-import-hint" style="margin-top:10px;"></p>
       </div>
+
+      <div class="card section-card" style="margin-top:16px;">
+        <h3 style="margin:0 0 4px;">値段をサイトから送る（ショートカット）</h3>
+        <p class="hint" data-keep-hint>Safari で開いた商品ページの値段を、共有ボタンから工房ノートに送れます。ログインしないと値段が見えないサイトも、ログインしたまま送れます。原材料の「買うページ」に URL を入れておくと、どの材料の値段かを自動で見つけます。</p>
+        <ol class="gs-steps kp-steps" data-keep-hint>
+          <li>iPad の「設定」→「アプリ」→「ショートカット」→「詳細」で、<b>「スクリプトの実行を許可」</b>をオンにする（iPadOS 17 までは「設定」→「ショートカット」→「詳細」）。</li>
+          <li>下の「スクリプトをコピー」を押す。</li>
+          <li>「ショートカット」アプリで「＋」を押して、新しいショートカットを作る。名前は「工房ノートに値段を送る」。</li>
+          <li>アクションを探す欄に「JavaScript」と打ち、<b>「Webページで JavaScript を実行」</b>を足す。中の文を全部消して、コピーしたスクリプトを貼る。</li>
+          <li>続けて<b>「URL を開く」</b>を足す（開くものは、1つ上の「JavaScript の結果」）。</li>
+          <li>下の ⓘ（詳細）で<b>「共有シートに表示」</b>をオンにする。受け取るものは「Safari Web ページ」だけでよい。</li>
+        </ol>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:12px 0 4px;"><button type="button" class="btn btn-primary" id="kp-copy">スクリプトをコピー</button><span class="hint" id="kp-copy-hint" style="margin:0;"></span></div>
+        <p class="hint" data-keep-hint>使うとき：原材料の「開く」で商品ページを開き、共有ボタン（□↑）→「工房ノートに値段を送る」。工房ノートが開いて、その材料の値段の欄に入ります。確かめて「保存」を押してください。値段がうまく読めないページでは、値段の文字を指で選んでから送ります。</p>
+        <textarea id="kp-script" class="kp-script" readonly hidden></textarea>
+      </div>
     </section>
 
     <section class="view active" id="view-blockwork">
@@ -2488,6 +2514,19 @@
   </main>
 </div>
 
+<div class="modal-backdrop" id="kp-backdrop" hidden>
+  <div class="modal-box">
+    <h3 class="serif">サイトから届いた値段</h3>
+    <div id="kp-info" class="kp-info"></div>
+    <p class="hint" data-keep-hint id="kp-ask" style="margin:0 0 8px;">このページを「買うページ」にしている材料がありません。どの材料の値段ですか？（選ぶと、このページを買うページとして覚えます）</p>
+    <div class="field" style="margin:0;"><input id="kp-q" type="text" data-keep placeholder="材料の名前で探す（ひらがなでも）" autocomplete="off"></div>
+    <div id="kp-list" class="kp-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="kp-cancel">やめる</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="material-modal-backdrop" hidden>
   <div class="modal-box">
     <h3 id="material-modal-title" class="serif">材料を追加</h3>
@@ -2498,6 +2537,7 @@
       <input id="mm-model" type="text" placeholder="型番（任意）　例：25CB 18-1" style="margin-top:6px;">
       <input id="mm-yomi" type="text" placeholder="キーワード（任意・カンマで区切る）　例：ごま, セサミ, 胡麻" style="margin-top:6px;">
     </div>
+    <div class="mm-fetched" id="mm-fetched" data-keep-hint hidden></div>
     <div class="mm-nums">
       <div class="field">
         <label>容量</label>
@@ -2520,6 +2560,10 @@
       <label>購入業者・サイト（任意）</label>
       <select id="mm-supplier-select"></select>
       <input id="mm-supplier" type="text" placeholder="新しい購入業者・サイトの名前（例：日の出乳業、cotta）" style="margin-top:6px;" hidden>
+    </div>
+    <div class="field">
+      <label>買うページ（任意）</label>
+      <div class="mm-buyurl"><input id="mm-buyurl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" data-keep placeholder="通販サイトの商品ページの URL"><button type="button" class="btn btn-sm" id="mm-buyurl-open">開く</button></div>
     </div>
     <div class="mm-catrow">
     <div class="field">
@@ -3998,7 +4042,112 @@
     showToast('ギフトの原価計算を開きました。名前を決めて「登録する」を押してください' + (gmOpt.last.laborMin ? '（詰める手間は、ブロックワークの工程に入れると原価計算に入ります）' : ''));
   });
 
+  // ---------------- サイトから値段を受け取る（iPad の「ショートカット」から #kp=… で開く） ----------------
+  var KP_KEY = 'atelier-kp-pending';
+  function kpUrlKey(u){
+    try{ var x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/+$/, '')).toLowerCase(); }catch(e){ return String(u || '').toLowerCase(); }
+  }
+  function kpCapture(){
+    var h = location.hash || '';
+    if(h.indexOf('#kp=') !== 0) return false;
+    var q = new URLSearchParams(h.slice(1));
+    var price = q.get('kp');
+    var d = {price: price === '' || price == null || !isFinite(Number(price)) ? null : Number(price), url: q.get('ku') || '', title: q.get('kt') || '', sel: q.get('ks') || '', at: Date.now()};
+    window.__kpPending = d;
+    try{ sessionStorage.setItem(KP_KEY, JSON.stringify(d)); }catch(e){}
+    try{ history.replaceState({}, '', location.pathname + location.search); }catch(e){}
+    return true;
+  }
+  function kpTake(){
+    var d = window.__kpPending || null;
+    if(!d){ try{ d = JSON.parse(sessionStorage.getItem(KP_KEY) || 'null'); }catch(e){} }
+    try{ sessionStorage.removeItem(KP_KEY); }catch(e){}
+    window.__kpPending = null;
+    return d;
+  }
+  function kpSrcHtml(d){
+    var host = ''; try{ host = new URL(d.url).hostname.replace(/^www\./, ''); }catch(e){}
+    return '<span class="kp-src">' + escapeHtml(host) + (d.title ? '　' + escapeHtml(d.title) : '') + '</span>';
+  }
+  function kpPriceText(d){ return d.price == null ? '値段を読み取れませんでした' : 'サイトの値段 <b>' + fmtYen(d.price) + '</b>'; }
+  // 届いた値段を、材料の編集の小窓に入れる（保存はいつもどおり本人が押す）
+  function kpOpenFor(m, d){
+    closeKpPicker();
+    showView('materials');
+    openMaterialModal(m);
+    var urlEl = document.getElementById('mm-buyurl');
+    if(d.url && !urlEl.value) urlEl.value = d.url;
+    var box = document.getElementById('mm-fetched');
+    var before = Number(m.price) || 0, msg;
+    if(d.price == null){
+      msg = '値段を読み取れませんでした。ページで値段の文字を指で選んでから、もう一度送ってください。';
+    } else {
+      var pe = document.getElementById('mm-price');
+      pe.value = String(d.price);
+      pe.dispatchEvent(new Event('input', {bubbles:true}));
+      msg = kpPriceText(d) + '（今は ' + fmtYen(before) + '）' + (Math.abs(before - d.price) < 0.01 ? '。今と同じです。' : 'を、価格の欄に入れました。') +
+        '<br>サイトの値段が税抜のときや、容量が違うときは直してから保存してください。';
+    }
+    box.innerHTML = msg + kpSrcHtml(d);
+    box.hidden = false;
+  }
+  function closeKpPicker(){ document.getElementById('kp-backdrop').hidden = true; }
+  function kpPicker(d, cands){
+    var bd = document.getElementById('kp-backdrop'), q = document.getElementById('kp-q'), list = document.getElementById('kp-list');
+    document.getElementById('kp-info').innerHTML = kpPriceText(d) + kpSrcHtml(d);
+    document.getElementById('kp-ask').textContent = cands && cands.length ?
+      'このページを「買うページ」にしている材料が ' + cands.length + ' つあります。どれの値段ですか？' :
+      'このページを「買うページ」にしている材料がありません。どの材料の値段ですか？（選んで保存すると、このページを買うページとして覚えます）';
+    function render(){
+      var key = searchKey(q.value || '');
+      var pool = cands && cands.length && !q.value ? cands : state.materials.filter(function(m){ return !m.wipOf; });
+      var hit = !q.value ? pool : pool.filter(function(m){ return searchKey((m.name || '') + ' ' + (m.yomi || '') + ' ' + (m.model || '') + ' ' + (m.supplier || '')).indexOf(key) >= 0; });
+      list.innerHTML = (q.value || (cands && cands.length) ? hit.slice(0, 12) : []).map(function(m){
+        return '<button type="button" data-id="' + escapeHtml(m.id) + '">' + escapeHtml(m.name) + '<small>' + escapeHtml([m.qty ? fmtNum(m.qty) + (m.unit || '') : '', m.price != null ? fmtYen(Number(m.price) || 0) : '', m.supplier || ''].filter(Boolean).join('・')) + '</small></button>';
+      }).join('') || (q.value ? '<p class="hint">見つかりません</p>' : '');
+    }
+    q.value = '';
+    q.oninput = render;
+    list.onclick = function(e){ var b = e.target.closest('button[data-id]'); if(!b) return; var m = state.materials.find(function(x){ return x.id === b.dataset.id; }); if(m) kpOpenFor(m, d); };
+    document.getElementById('kp-cancel').onclick = closeKpPicker;
+    render();
+    bd.hidden = false;
+  }
+  function kpHandle(){
+    if(!state.dbxReady) return;
+    var d = kpTake(); if(!d) return;
+    var key = d.url ? kpUrlKey(d.url) : '';
+    var same = key ? state.materials.filter(function(m){ return m.buyUrl && kpUrlKey(m.buyUrl) === key; }) : [];
+    if(same.length > 1){ var exact = same.filter(function(m){ return m.buyUrl === d.url; }); if(exact.length === 1) same = exact; }
+    if(same.length === 1) kpOpenFor(same[0], d);
+    else kpPicker(d, same);
+  }
+  kpCapture();
+  window.addEventListener('hashchange', function(){ if(kpCapture()) kpHandle(); });
+  // ショートカットに貼るスクリプト（Safari で開いているページから値段を探して、工房ノートを開く）
+  function kpScript(){
+    var base = location.origin + location.pathname;
+    return "var P=null,S='';try{S=String(window.getSelection()||'').trim()}catch(e){}\n" +
+      "function num(t){t=String(t==null?'':t).replace(/[\\uFF10-\\uFF19]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[,\\uFF0C]/g,'');var m=t.match(/[\\u00A5\\uFFE5]\\s*(\\d+(?:\\.\\d+)?)/)||t.match(/(\\d+(?:\\.\\d+)?)\\s*\\u5186/)||t.match(/(\\d+(?:\\.\\d+)?)/);return m?Number(m[1]):null}\n" +
+      "if(S)P=num(S);\n" +
+      "function walk(o){if(P!=null||!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}if(o['@graph'])walk(o['@graph']);if(o.offers)walk(o.offers);if(P==null&&(o.price!=null||o.lowPrice!=null)){var v=num(o.price!=null?o.price:o.lowPrice);if(v)P=v}}\n" +
+      "if(P==null)document.querySelectorAll('script[type=\"application/ld+json\"]').forEach(function(s){try{walk(JSON.parse(s.textContent))}catch(e){}});\n" +
+      "if(P==null){var q=document.querySelector('meta[itemprop=price],[itemprop=price],meta[property=\"product:price:amount\"],meta[property=\"og:price:amount\"]');if(q)P=num(q.getAttribute('content')||q.textContent)}\n" +
+      "completion('" + base + "#kp='+(P==null?'':P)+'&ku='+encodeURIComponent(location.href)+'&kt='+encodeURIComponent(document.title.slice(0,80))+'&ks='+encodeURIComponent(S.slice(0,60)));";
+  }
+  document.getElementById('kp-copy').addEventListener('click', function(){
+    var t = kpScript(), hint = document.getElementById('kp-copy-hint');
+    function fallback(){ var ta = document.getElementById('kp-script'); ta.hidden = false; ta.value = t; ta.focus(); ta.select(); hint.textContent = 'コピーできませんでした。下の文を全部選んでコピーしてください。'; }
+    try{ navigator.clipboard.writeText(t).then(function(){ hint.textContent = 'コピーしました。ショートカットに貼ってください。'; }, fallback); }catch(e){ fallback(); }
+  });
+  document.getElementById('mm-buyurl-open').addEventListener('click', function(){
+    var u = normalizeUrl(document.getElementById('mm-buyurl').value);
+    if(!u){ showToast('URL を入れてください（https:// から始まるもの）'); return; }
+    window.open(u, '_blank', 'noopener');
+  });
+
   // ---------------- リンク帳 ----------------
+
   var LINK_DEFAULT_CATS = ['包材メーカー', '材料メーカー', 'その他'];
   var linkEditId = null;
   function linkList(){ if(!Array.isArray(state.links)) state.links = []; return state.links; }
@@ -5795,6 +5944,7 @@
       applyLoadedData(result.data || {});
       state.dbxReady = true;
       syncBwTimeFactor();
+      setTimeout(function(){ try{ kpHandle(); }catch(e){ console.error(e); } }, 300);
       applyNumericKeyboard(document);
       try{ syncGiftsToBlockwork(); }catch(e){ console.error(e); }
       try{ syncYieldsToBlockwork(); }catch(e){ console.error(e); }
@@ -10591,6 +10741,8 @@
     document.getElementById('mm-name').value = material ? material.name : (prefillName || '');
     document.getElementById('mm-model').value = (material && material.model) || '';
     document.getElementById('mm-yomi').value = (material && material.yomi) || '';
+    document.getElementById('mm-buyurl').value = (material && material.buyUrl) || '';
+    document.getElementById('mm-fetched').hidden = true;
     document.getElementById('mm-qty').value = material && material.qty!=null ? material.qty : '';
     document.getElementById('mm-unit').value = material ? (material.unit||'g') : 'g';
     document.getElementById('mm-price').value = material && material.price!=null ? material.price : '';
@@ -11243,6 +11395,7 @@
     var data = {name:name, qty:qty, unit:unit, price:price, unitPrice:unitPrice, supplier:supplier, category:category, priceUpdatedAt:priceUpdatedAt};
     data.model = document.getElementById('mm-model').value.trim();
     data.yomi = document.getElementById('mm-yomi').value.trim();
+    data.buyUrl = normalizeUrl(document.getElementById('mm-buyurl').value) || '';
     data.noUpdate = !!document.getElementById('mm-noupdate').checked;
     data.kind = mmKind;
     data.costLabel = document.getElementById('mm-cost-label').value || costLabelsFor(mmKind)[0] || '';
