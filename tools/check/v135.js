@@ -13,7 +13,7 @@ const click=(fr,t,sel)=>fr.evaluate(([t,sel])=>{ const b=[...document.querySelec
  await fr.evaluate(()=>{ document.querySelector('.pcardhead').click(); }); await p.waitForTimeout(300);
  await fr.evaluate(()=>{ [...document.querySelectorAll('.pbody .chipbtn')][0].click(); }); await p.waitForTimeout(1500);
  await p.evaluate(()=>{ const st=__debug.state; const v=JSON.parse(st.blockworkValue); const s1=v.staff[0].id; const k=v.procs[0].id;
-   const cats=['焼き菓子','クッキー缶のなかみ','ケーキ・タルト','仕掛品','ギフト'];
+   const cats=['焼き菓子','クッキー','半生菓子','クッキー缶のなかみ','仕掛品','ギフト'];
    const names=['フロランタン','アーモンドとキャラメルのフロランタン','ガレットブルトンヌ','スノーボール（いちご）','マカデミアナッツのサブレ','ショコラノア','レモンケーキ','フィナンシェ'];
    v.categories=cats; v.products=[];
    const mk=(id,name,cat,i)=>({id,name,code:id,category:cat,unit:'袋',yieldBase:6,multis:[1],maxMulti:1,stock:[0,3,8,20,40,5,12,2][i],safety:6,active:true,status:i===7&&cat==='ギフト'?'order':'sale',procOrder:[k],procs:{[k]:{[s1]:{setup:5,per:10}}},season:{months:[]},uses:[],dow:{0:2,1:2,2:2,3:2,4:2,5:2,6:2}});
@@ -45,7 +45,12 @@ const click=(fr,t,sel)=>fr.evaluate(([t,sel])=>{ const b=[...document.querySelec
  await click(fr,'一覧モード','.catjump button'); await p.waitForTimeout(500);
  const lm=await fr.evaluate(()=>{ const c=[...document.querySelectorAll('.skcell')]; const last=c[c.length-1].getBoundingClientRect();
    const cut=c.filter(x=>{const n=x.querySelector('.skcn'); return n.scrollHeight>n.clientHeight+1 || x.scrollWidth>x.clientWidth+1 || n.getClientRects().length===0;}).map(x=>x.innerText.replace(/\n/g,' '));
-   return {cells:c.length, rows:document.querySelectorAll('.skrow').length, lastBottom:Math.round(last.bottom), vh:innerHeight, cut, sample:c.slice(0,8).map(x=>x.className.replace('skcell ','')+':'+x.innerText.replace(/\n/g,' ')).join(' / '), legend:document.querySelector('.sklegend').innerText.replace(/\n/g,' ')}; });
+   const cols=[...new Set([...document.querySelectorAll('.lmcols details.catgroup')].map(d=>Math.round(d.getBoundingClientRect().left)))].length;
+   const catLines=[...document.querySelectorAll('.lmcols .lmcn')].map(x=>{const lh=parseFloat(getComputedStyle(x).lineHeight)||parseFloat(getComputedStyle(x).fontSize)*1.5; return x.textContent+':'+(Math.round(x.getBoundingClientRect().height/lh))+'行 '+getComputedStyle(x).fontSize;}).join(' / ');
+   const lines=n=>{const t=n.firstChild; if(!t) return ''; const r=document.createRange(); let out=[],cur='',top=null; for(let i=0;i<t.length;i++){ r.setStart(t,i); r.setEnd(t,i+1); const rc=r.getClientRects()[0]; const ch=t.data[i]; if(ch==='\u200b') continue; if(!rc){cur+=ch;continue;} if(top!==null&&rc.top>top+3){out.push(cur);cur='';} top=rc.top; cur+=ch; } out.push(cur); return out.join('｜'); };
+   const wrapped=[...new Set(c.map(x=>x.querySelector('.skcn')).filter(n=>n.style.whiteSpace==='normal').map(n=>lines(n)+' '+(n.style.fontSize||'12.5px')))];
+   const small=[...new Set(c.map(x=>x.querySelector('.skcn')).filter(n=>n.style.fontSize).map(n=>n.textContent+' '+n.style.fontSize))];
+   return {cols, catLines, wrapped, small, cells:c.length, rows:document.querySelectorAll('.skrow').length, lastBottom:Math.round(last.bottom), vh:innerHeight, cut, sample:c.slice(0,8).map(x=>x.className.replace('skcell ','')+':'+x.innerText.replace(/\n/g,' ')).join(' / '), legend:document.querySelector('.sklegend').innerText.replace(/\n/g,' ')}; });
  console.log('一覧モード:', JSON.stringify(lm));
  await p.screenshot({path:SP+'v135_list_'+vp.width+'.png'});
  await check(fr,'在庫・一覧モード');
