@@ -18,5 +18,5 @@ const {open}=require('./setup.js'); const {check}=require('./ovf.js');
  await fr.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(300);
  console.log('いちばん上では影なし', !(await fr.evaluate(()=>document.querySelector('nav.tabs').classList.contains('stuck'))));
  await p.locator('.nav button',{hasText:'計画'}).first().click(); await p.waitForTimeout(700);
- console.log('計画は今まで通り（kn なし）', await fr.evaluate(()=>!document.querySelector('.wrap.kn')));
+ console.log('計画も kn（ver.149）', await fr.evaluate(()=>!!document.querySelector('.wrap.kn')));
  errs.length&&console.log('errors',errs); await b.close(); } })();
