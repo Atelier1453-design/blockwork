@@ -28,6 +28,14 @@ try:
         if r.returncode != 0:
             print("node --check (blockwork の %d 番目のスクリプト): NG\n%s" % (i, r.stderr[-1500:]))
             sys.exit(1)
+    # ver.143 から、ブロックワークのスクリプトは全部つないで1つの関数の中で動かす（app.html の loadBlockworkFrame）。つないでも通るかも見る
+    allj = "\n;\n".join(x for x in re.findall(r"<script[^>]*>([\s\S]*?)</script>", bw))
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as t:
+        t.write("(function(window,document,self,globalThis,parent,top,frameElement){\n" + allj + "\n})")
+    r = subprocess.run(["node", "--check", t.name], capture_output=True, text=True)
+    if r.returncode != 0:
+        print("node --check (blockwork をつないだもの): NG\n%s" % r.stderr[-1500:])
+        sys.exit(1)
     print("node --check (blockwork): OK")
     scr = re.findall(r"<script>([\s\S]*?)</script>", app)[-1]
     with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as t:

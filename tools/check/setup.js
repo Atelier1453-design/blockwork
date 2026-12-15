@@ -28,5 +28,28 @@ exports.open = async function(opts){
     st.blockworkValue = JSON.stringify({staff:[{id:'s1',name:'トモヒロ'}], procs:[{id:'k1',label:'計量'},{id:'k2',label:'成形'},{id:'k3',label:'焼成'},{id:'k4',label:'袋詰め'}],
       products: prods.map(function(p){ return {name:p.name, code:'', procOrder:['k1','k2','k3','k4'], procs:{k1:{s1:{setup:10,per:5}},k2:{s1:{setup:5,per:20}},k3:{s1:{setup:0,per:15}},k4:{s1:{setup:5,per:10}}}}; })});
   });
+  // ver.143 からブロックワークは iframe ではなく同じページの中（#bw-host の shadow DOM）。
+  // これまでのテストがそのまま動くように、p.frames() に「ブロックワークの中で動かす」代わりのものを入れる
+  const bwFrame = exports.bwFrame(p);
+  const mf = p.mainFrame.bind(p);
+  p.frames = () => [mf(), bwFrame];
   return {b,p,errs};
+};
+exports.bwFrame = function(p){
+  const host = () => p.locator('#bw-host');
+  return {
+    __bw: true,
+    evaluate: (fn, arg) => p.evaluate(([src, arg]) => {
+      const rt = window.__debug.bwRuntime(); if(!rt) throw new Error('ブロックワークが読み込まれていません');
+      const f = (new Function('document', 'window', 'self', 'parent', 'return (' + src + ')'))(rt.D, rt.W, rt.W, rt.P);
+      return f(arg);
+    }, [fn.toString(), arg]),
+    locator: s => host().locator(s),
+    click: (s, o) => host().locator(s).first().click(o),
+    fill: (s, v) => host().locator(s).first().fill(v),
+    frameElement: async () => ({ boundingBox: async () => ({x:0, y:0, width:0, height:0}) }),
+    waitForTimeout: ms => p.waitForTimeout(ms),
+    url: () => 'about:srcdoc',
+    name: () => 'blockwork'
+  };
 };

@@ -36,7 +36,12 @@
   - `blockworkValue` はブロックワークの状態を **JSON 文字列** にしたもの。
   - 読み込みは `applyLoadedData()` の1か所（初回の接続とバックアップからの復元の両方で使う）。新しいデータを足すときは、ここと `buildDataPayload()` に入れる。
 - **ブロックワーク**は別の React アプリ（minify 済み）を `src/blockwork.html` に置いてある。
-  `app.html` の `BW_APP_HTML_B64` に base64 で埋め込み、`srcdoc` の iframe で表示している。
+  `app.html` の `BW_APP_HTML_B64` に base64 で埋め込む。**ver.143 から iframe はやめ、同じページの `#bw-host` の shadow DOM の中で動かす**（`loadBlockworkFrame` → `bwMakeRuntime`）。
+  - `src/blockwork.html` の `<style>` は shadow の中に入れる（`html,body` は `.bwbody` に読みかえ）。スクリプトは全部つないで `new Function('window','document',…)` で、代わりの window（`W`：自分で入れた値は `priv`、`parent`／`top`＝本物の window で postMessage だけ本物の window の message に流す）と document（`D`：querySelector・getElementById・body・activeElement・addEventListener は shadow の中）を渡して動かす。
+  - 幅で変わる見た目は `@media` ではなく `@container bw (…)`・`100cqw`（`.bwbody` が container。左メニューの分を引いた幅で決まる。iframe のときと同じ幅）。
+  - 保存は `window.storage` → 親の `bwStorageOp` を直接呼ぶ。親からブロックワークへは `bwPost(データ)`（`bw-open-product`・`bw-numpad`・`bw-shown`）。ブロックワークが window に付けた scroll・resize などは、ブロックワークを開いているときだけ届く。
+  - テストは `setup.js` が `p.frames()` にブロックワーク用の代わり（`bwFrame(p)`：evaluate は D・W の中で動く、locator は `#bw-host` の中）を入れるので、これまでの `fr.evaluate(...)` のまま動く。`__debug.bwRuntime()` で中を直接見られる。
+  - 統合の予定（本人と決めた「A：段階を分ける」）：① 同じページで動かす（ver.143）→ ② 商品の詳細を登録済み商品と一緒にする → ③ 在庫・計画などを工房ノートの作りへ1つずつ移す。
   - 保存は iframe → 親へ `postMessage({type:'bw-storage', ...})` で橋渡し（親が `state.blockworkValue` を持つ）。
   - そのほかのメッセージ：`bw-open-genka`（原価計算を開く）、`bw-open-product`（親→iframe：商品を開く。iframe は開けたら `bw-product-opened` を返し、親は送るのをやめる。何度も送ると開き直して画面が上に戻る）、`bw-open-stocktake`（棚卸しを開く）、`bw-numpad`。
   - 注文・イベントの候補（グループ・資材）は、iframe から親の `window.__atelierBwExtra()` を呼んで受け取る。注文は `kind`（gift/deco/other）・`time`・`paid`・`handover`（bara/wrap）・`smallBag`・`mats`、中身はグループなら `{grp, gname, pids, qty}`。
@@ -89,7 +94,7 @@
 
 ## 画面（左メニューの順）
 
-1. ブロックワーク（iframe）。タブは 計画・在庫・注文・商品・設定（下の段に 人と時間・休み・店の仕事・工程・売上の取込・データ）。在庫タブ・商品タブの上にカテゴリへ飛ぶ一覧（`CatJump`、ver.121）。在庫タブに「棚卸しモード」ボタン。商品の「状態」（`status`：販売中・季節もの・注文だけ・お休み中。`active`／`stockCheck` は状態から決める）。ざっくり確認はチップ、その日に確かめた行に色（`stockMark`）。在庫を確認するかは「状態」で決まる（注文だけ＝数えなくてよい）。
+1. ブロックワーク（同じページの shadow DOM、ver.143 まで iframe）。タブは 計画・在庫・注文・商品・設定（下の段に 人と時間・休み・店の仕事・工程・売上の取込・データ）。在庫タブ・商品タブの上にカテゴリへ飛ぶ一覧（`CatJump`、ver.121）。在庫タブに「棚卸しモード」ボタン。商品の「状態」（`status`：販売中・季節もの・注文だけ・お休み中。`active`／`stockCheck` は状態から決める）。ざっくり確認はチップ、その日に確かめた行に色（`stockMark`）。在庫を確認するかは「状態」で決まる（注文だけ＝数えなくてよい）。
 2. 登録済み商品：カード一覧（リスト表示に切り替え可）。「📈 値段の見直し」画面へ。販売価格（手入力）・計算の税込・税抜・原価。右上にブロックワークの表示スイッチ（非表示のカードは灰色）。「カテゴリの順番」で `state.productCategories` を並べ替え、登録済み商品・レシピ帳・スプレッドシート・ブロックワークに使う（色は `settings.prodCatColors` に控える）。今の計算と違えば⚠（裏で少しずつ計算し直す `startLivePrices`）。
 3. 原材料マスタ：上に「📋 棚卸し」（確定申告用。ブロックワークの在庫タブからも開ける）。登録済み商品の仕掛品は材料としても登録（`syncWipMaterials`。材料の `wipOf` で商品とつなぎ、単価はいつも仕掛品の原価）。検索はひらがな・カタカナを同じに扱い、漢字は「よみがな」（`yomi`）で探す（`searchKey`）。資材は「ギフト用」のチェック（`giftUse`・`giftUseOf`）があるものだけギフトの役目などを出し、ギフトで使う。一覧は品名のあとに「役目」（ギフト用のみ。未設定・自動が見分けられる。器はギフトのセットの決まり具合「緩・留・飾・添・手」）。「カテゴリを編集」（名前・並び・削除・追加・件数。空のカテゴリは `groupMap`／`settings.matExtraGroups`）。「購入業者」でしぼる。まとめて変更（購入業者・勘定科目・役目・行事・品名の置きかえ・品名などを一覧で直す）。中カテゴリ／小カテゴリで折りたたみ、並べ方（カテゴリ順／要更新を先に／購入業者順）、⚠要更新だけ、「商品で使用中」の要更新だけ、購入業者をまとめて編集、型番、「更新しない」、削除、ギフトでの役目と行事はタップで選ぶタグ。役目「器」（種類 `giftBox.kind`：貼り箱・化粧箱・紙箱・ペーパーバッグ・缶・バケツ・OPP・紙袋・＋種類、入る数、ギフトのセット）。役目は「＋ 役目」で足せる（`giftMaker.roles`）。キーワード（`yomi`、カンマ区切り）でも探せる。
 4. ギフトの組み合わせ：金額／個数で中身を自動で組む。上の「登録済みのギフトを見る」で、登録済みのギフトを同じカードの見た目で並べる（`gmSavedCardHtml`。商品の詳細のギフトにも）。資材は「役目」（`giftRoleOf`：器・緩衝材・留め具・飾り・添えもの・手提げ・そのほか）で色分け。一緒に使うものは器（箱・袋・缶など。手提げの紙袋と分けるため「入れ物」と言わない）の「ギフトのセット」（`material.giftSet`・`giftSetOf`）で決める。緩衝材・留め具・手提げは1つだけ（◉ふだん）、飾りはいくつでも、添えものはチェックだけで値段に入れない。「セットのもの」は0円。器を指定したとき留め具・手提げが決まっていなければ知らせる。「行事」のタグ（`material.giftEvents`、空なら通年）と、ギフト側の行事（`giftMaker.event`）。カテゴリ＝何として買う、役目＝ギフトでどう使う、行事＝いつ使う、で言葉を重ねない。グループ（クッキー・スノマカ等）はグループのまま使う。決まり（メレンゲは1つまで等）。
@@ -136,7 +141,7 @@
 - `python3 tools/make_test.py` で `test/index.html`（`window.__debug` つき）を作る。`cd test && python3 -m http.server 8934` で開く。
 - Playwright（Chromium）で、`__debug.state` にテスト用データを入れて画面を操作する。
   - 指の操作は CDP の `Input.dispatchTouchEvent` を使う。日本語の変換中は `Input.imeSetComposition`。
-  - ブロックワークは `__debug.loadBlockworkFrame(true)` で iframe を読み直してから、`page.frames()` の中を操作する。
+  - ブロックワークは `__debug.loadBlockworkFrame(true)` で読み直してから、`page.frames()` の2つ目（setup.js が入れる代わり）で操作する。
   - iPad のキーボードは `window.visualViewport` を差しかえてまねる。
 - 本人のデータを使ったテスト用ファイルは、公開リポジトリに入れない。
 - 朝5時までは前の日が「今日」になる（ver.128）ので、日付に頼るテストは `TEST_TIME=2026-12-08T12:00:00 node そのテスト.js` のように時刻を決めて動かす（`setup.js` が時計を合わせる）。v125 は月曜の昼が前提。
