@@ -37,6 +37,7 @@ const frame=async p=>{ for(const f of p.frames()){ if(f===p.mainFrame()) continu
  const mi=await fr.evaluate(()=>[...document.querySelectorAll('article.day')].findIndex(d=>[...d.querySelectorAll('.procview .spchip')].some(c=>/マドレーヌ/.test(c.textContent))));
  await fr.evaluate(i=>{ const pv=document.querySelectorAll('article.day')[i]; const c=[...pv.querySelectorAll('.procview .spchip')].find(c=>/マドレーヌ/.test(c.textContent)); c.click(); },mi); await p.waitForTimeout(400);
  await fr.evaluate(()=>[...document.querySelectorAll('.pvpanel button')].find(b=>b.textContent.trim()==='まるごとやめる').click()); await p.waitForTimeout(600);
+ await fr.evaluate(()=>[...document.querySelectorAll('.pvpanel button')].find(b=>b.textContent.includes('閉じて反映')).click()); await p.waitForTimeout(800);
  console.log('まるごとやめる → この日のチップ:', await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].map(c=>c.textContent).join(' / ')||'（なし）',mi), '| パネル', await fr.evaluate(()=>[...document.querySelectorAll('.pvpanel')].map(x=>x.innerText.slice(0,60)).join('//')));
  await tab(fr,'在庫'); await p.waitForTimeout(500); await fr.evaluate(()=>window.scrollTo(0,800)); await p.waitForTimeout(200);
  console.log('在庫タブ（くらべ）:', await fr.evaluate(()=>{ const cj=document.querySelector('.stockpage .catjump'), nv=document.querySelector('nav.tabs'); return 'チップの上 '+Math.round(cj.getBoundingClientRect().top)+' タブの下 '+Math.round(nv.getBoundingClientRect().bottom)+' tabsh '+getComputedStyle(document.documentElement).getPropertyValue('--tabsh'); }));
