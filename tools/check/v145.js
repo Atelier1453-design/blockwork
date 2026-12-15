@@ -5,7 +5,7 @@ const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddd
  const {b,p,errs}=await open({viewport:vp, hasTouch:true}); p.on('console',m=>{ if(m.type()==='error') console.log('console:',m.text().slice(0,200)); }); console.log('=== ',vp.width);
  const fr=p.frames()[1];
  const st=async(w)=>{ const r=await p.evaluate(()=>({nav:[...document.querySelectorAll('.nav button.active')].map(b=>b.textContent.trim()).join(','), view:document.querySelector('.view.active').id}));
-   const f=await fr.evaluate(()=>{ const n=document.querySelector('nav.tabs'); return {tab:window.__bwTab, h1:(document.querySelector('.head h1')||{}).textContent, sub:!!document.querySelector('.head .sub'), navH:Math.round(n.getBoundingClientRect().height), subtabs:[...document.querySelectorAll('.subtab')].map(x=>(x.classList.contains('on')?'*':'')+x.textContent).join(' ')}; });
+   const f=await fr.evaluate(()=>{ const n=document.querySelector('nav.tabs'); return {tab:window.__bwTab, h1:((document.querySelector('.head h1')||{}).firstChild||{}).textContent, sub:!!document.querySelector('.head .sub'), navH:Math.round(n.getBoundingClientRect().height), subtabs:[...document.querySelectorAll('.subtab')].map(x=>(x.classList.contains('on')?'*':'')+x.textContent).join(' ')}; });
    console.log(w.padEnd(14), 'メニュー['+r.nav+']', r.view, 'タブ='+f.tab, '見出し='+f.h1+(f.sub?'(説明あり)':''), '上の段の高さ='+f.navH, f.subtabs); };
  const nav=async t=>{ await p.locator('.nav button',{hasText:t}).first().click(); await p.waitForTimeout(900); };
  await p.waitForTimeout(1500);

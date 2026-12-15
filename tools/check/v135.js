@@ -42,7 +42,7 @@ const click=(fr,t,sel)=>fr.evaluate(([t,sel])=>{ const b=[...document.querySelec
  await check(fr,'在庫');
  // 一覧モード
  await fr.evaluate(()=>scrollTo(0,0));
- await click(fr,'一覧モード','.catjump button'); await p.waitForTimeout(500);
+ await fr.evaluate(()=>[...document.querySelectorAll('.knseg button')].find(b=>b.textContent==='一覧').click()); await p.waitForTimeout(500);
  const lm=await fr.evaluate(()=>{ const c=[...document.querySelectorAll('.skcell')]; const last=c[c.length-1].getBoundingClientRect();
    const cut=c.filter(x=>{const n=x.querySelector('.skcn'); return n.scrollHeight>n.clientHeight+1 || x.scrollWidth>x.clientWidth+1 || n.getClientRects().length===0;}).map(x=>x.innerText.replace(/\n/g,' '));
    const cols=[...new Set([...document.querySelectorAll('.lmcols details.catgroup')].map(d=>Math.round(d.getBoundingClientRect().left)))].length;
