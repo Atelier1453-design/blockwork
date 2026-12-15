@@ -1,0 +1,55 @@
+// ver.141：まとめて出す工程は1つのチップ・やる人を変えられる／まるごとやめるはすぐ消える／商品タブのカテゴリのチップを上に止める
+const {open}=require('./setup.js'); const {check}=require('./ovf.js');
+const SP='/tmp/claude-0/-home-user-blockwork/f14847d1-c082-552f-8482-b9f02e70ddda/scratchpad/';
+const tab=async(fr,t)=>{ const f=t=>fr.evaluate(t=>{ const b=[...document.querySelectorAll('nav.tabs button')].find(b=>b.textContent.trim()===t); b&&b.click(); return !!b; },t); if(!(await f(t))){ await f('設定'); await new Promise(r=>setTimeout(r,200)); await f(t); } };
+const frame=async p=>{ for(const f of p.frames()){ if(f===p.mainFrame()) continue; try{ if(await f.evaluate(()=>!!document.querySelector('nav.tabs'))) return f; }catch(e){} } };
+(async()=>{ for (const vp of [{width:1180,height:820},{width:820,height:1180}]) {
+ const {b,p,errs}=await open({viewport:vp}); console.log('=== ',vp.width);
+ await p.evaluate(()=>{ __debug.state.blockworkValue=null; });
+ await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.click('.nav button[data-view="blockwork"]'); await p.waitForTimeout(2500);
+ let fr=p.frames().find(f=>f!==p.mainFrame());
+ await tab(fr,'商品'); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ document.querySelector('.pcardhead').click(); }); await p.waitForTimeout(300);
+ await fr.evaluate(()=>{ [...document.querySelectorAll('.pbody .chipbtn')][0].click(); }); await p.waitForTimeout(1500);
+ const D0=await p.evaluate(()=>{ const st=__debug.state; const v=JSON.parse(st.blockworkValue); const s1=v.staff[0].id, s2=v.staff[1].id;
+   const pr=re=>v.procs.find(x=>re.test(x.label)).id; const kM=pr(/型塗/), kB=pr(/焼/);
+   v.procs.forEach(x=>{ x.days={}; if(x.id===kM) x.pool={on:true,name:'パウンドの型',cat:'パウンドケーキ',total:8}; });
+   const F=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+   const d0=new Date(); d0.setDate(d0.getDate()+1); while(d0.getDay()===4) d0.setDate(d0.getDate()+1);
+   const mk=(id,name,cat,who)=>({id,name,code:id,category:cat,unit:'本',yieldBase:1,multis:[1,2,3,4],maxMulti:4,stock:200,stockMark:{k:'num',d:F(new Date())},safety:0,active:true,status:'sale',procOrder:[kM,kB],procs:{[kM]:{[who]:{setup:5,per:5}},[kB]:{[s1]:{setup:0,per:30}}},procLead:{},season:{months:[]},uses:[],dow:{}});
+   v.categories=['焼き菓子','パウンドケーキ'];
+   v.products=[mk('p1','いちじくパウンド','パウンドケーキ',s1),mk('p2','レモンパウンド','パウンドケーキ',s2),mk('m1','マドレーヌ','焼き菓子',s1)];
+   v.closedDays=[4]; v.closedDates=[]; v.openDates=[]; v.moves={}; v.overrides={}; v.lockedDays={}; v.rules=[]; v.range=14; v.startMode='today';
+   v.manualTasks=[{id:'a',date:F(d0),pid:'p1',multi:4},{id:'b',date:F(d0),pid:'p2',multi:3}]; v.products[2].stock=0; v.products[2].safety=5; v.products[2].dow={0:2,1:2,2:2,3:2,4:2,5:2,6:2};
+   st.blockworkValue=JSON.stringify(v); return {date:F(d0),s2,s2name:v.staff[1].name}; });
+ await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.waitForTimeout(2500);
+ fr=await frame(p); await tab(fr,'計画'); await p.waitForTimeout(600);
+ const di=await fr.evaluate(()=>[...document.querySelectorAll('article.day')].findIndex(d=>/パウンドの型/.test(d.innerText)));
+ const poolChips=()=>fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].filter(c=>/パウンドの型/.test(c.textContent)).map(c=>c.textContent).join(' / '),di);
+ console.log('型のチップ:', await poolChips());
+ await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].find(c=>/パウンドの型/.test(c.textContent)).click(),di); await p.waitForTimeout(400);
+ console.log('押す:', await fr.evaluate(()=>document.querySelector('.pvpanel').innerText.replace(/\n/g,' ').slice(0,200)));
+ await fr.evaluate(n=>[...document.querySelectorAll('.pvpanel .whochip')].find(c=>c.textContent===n).click(),D0.s2name); await p.waitForTimeout(600);
+ console.log('やる人を', D0.s2name, 'に →', await p.evaluate(()=>JSON.stringify(JSON.parse(__debug.state.blockworkValue).overrides)));
+ console.log('型のチップ（後）:', await poolChips());
+ await check(fr,'計画（まとめ）');
+ // まるごとやめる
+ const mi=await fr.evaluate(()=>[...document.querySelectorAll('article.day')].findIndex(d=>[...d.querySelectorAll('.procview .spchip')].some(c=>/マドレーヌ/.test(c.textContent))));
+ await fr.evaluate(i=>{ const pv=document.querySelectorAll('article.day')[i]; const c=[...pv.querySelectorAll('.procview .spchip')].find(c=>/マドレーヌ/.test(c.textContent)); c.click(); },mi); await p.waitForTimeout(400);
+ await fr.evaluate(()=>[...document.querySelectorAll('.pvpanel button')].find(b=>b.textContent.trim()==='まるごとやめる').click()); await p.waitForTimeout(600);
+ console.log('まるごとやめる → この日のチップ:', await fr.evaluate(i=>[...document.querySelectorAll('article.day')[i].querySelectorAll('.procview .spchip')].map(c=>c.textContent).join(' / ')||'（なし）',mi), '| パネル', await fr.evaluate(()=>[...document.querySelectorAll('.pvpanel')].map(x=>x.innerText.slice(0,60)).join('//')));
+ await tab(fr,'在庫'); await p.waitForTimeout(500); await fr.evaluate(()=>window.scrollTo(0,800)); await p.waitForTimeout(200);
+ console.log('在庫タブ（くらべ）:', await fr.evaluate(()=>{ const cj=document.querySelector('.stockpage .catjump'), nv=document.querySelector('nav.tabs'); return 'チップの上 '+Math.round(cj.getBoundingClientRect().top)+' タブの下 '+Math.round(nv.getBoundingClientRect().bottom)+' tabsh '+getComputedStyle(document.documentElement).getPropertyValue('--tabsh'); }));
+ // 商品タブ：カテゴリのチップ
+ await p.evaluate(()=>{ const st=__debug.state; const v=JSON.parse(st.blockworkValue); v.categories=['焼き菓子','パウンドケーキ','クッキー','タルト'];
+   for(let i=0;i<40;i++){ const o=JSON.parse(JSON.stringify(v.products[2])); o.id='x'+i; o.code='x'+String(i).padStart(2,'0'); o.name='ためし'+i; o.category=v.categories[i%4]; v.products.push(o); } st.blockworkValue=JSON.stringify(v); });
+ await p.evaluate(()=>__debug.loadBlockworkFrame(true)); await p.waitForTimeout(2500); fr=await frame(p);
+ await tab(fr,'商品'); await p.waitForTimeout(500);
+ console.log('商品タブ:', await fr.evaluate(()=>{ const s=document.querySelector('.prodpage'), cj=s.querySelector('.catjump'); return '最初の子='+(s.firstElementChild===cj)+' ボタン '+cj.querySelectorAll('button').length; }));
+ await fr.evaluate(()=>window.scrollTo(0,800)); await p.waitForTimeout(200);
+ console.log('スクロール後:', await fr.evaluate(()=>{ const cj=document.querySelector('.prodpage .catjump'), nv=document.querySelector('nav.tabs'); return 'チップの上 '+Math.round(cj.getBoundingClientRect().top)+' タブの下 '+Math.round(nv.getBoundingClientRect().bottom); }));
+ await fr.evaluate(()=>[...document.querySelectorAll('.prodpage .catjumpbtn')][2].click()); await p.waitForTimeout(900);
+ console.log('飛ぶ:', await fr.evaluate(()=>{ const cj=document.querySelector('.prodpage .catjump'); const c=[...document.querySelectorAll('.prodpage .catjumpbtn')][2].textContent; const dd=document.querySelector('details.catgroup[data-cat="'+c+'"]'); return 'scrollY '+scrollY+'/'+(document.documentElement.scrollHeight-innerHeight)+' '+c+' 見出しの上 '+Math.round(dd.getBoundingClientRect().top)+' チップの下 '+Math.round(cj.getBoundingClientRect().bottom); }));
+ if(vp.width===820) await p.screenshot({path:SP+'v141_prod.png'});
+ await check(fr,'商品');
+ errs.length&&console.log('errors',errs); await b.close(); } })();
