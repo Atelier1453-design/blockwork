@@ -41,7 +41,8 @@
   - 幅で変わる見た目は `@media` ではなく `@container bw (…)`・`100cqw`（`.bwbody` が container。左メニューの分を引いた幅で決まる。iframe のときと同じ幅）。
   - 保存は `window.storage` → 親の `bwStorageOp` を直接呼ぶ。親からブロックワークへは `bwPost(データ)`（`bw-open-product`・`bw-numpad`・`bw-shown`）。ブロックワークが window に付けた scroll・resize などは、ブロックワークを開いているときだけ届く。
   - テストは `setup.js` が `p.frames()` にブロックワーク用の代わり（`bwFrame(p)`：evaluate は D・W の中で動く、locator は `#bw-host` の中）を入れるので、これまでの `fr.evaluate(...)` のまま動く。`__debug.bwRuntime()` で中を直接見られる。
-  - 統合の予定（本人と決めた「A：段階を分ける」）：① 同じページで動かす（ver.143）→ ② 商品の詳細を登録済み商品と一緒にする → ③ 在庫・計画などを工房ノートの作りへ1つずつ移す。
+  - 統合の予定（本人と決めた「A：段階を分ける」）：① 同じページで動かす（ver.143）→ ② 商品の詳細を登録済み商品と一緒にする（ver.144） → ③ 在庫・計画などを工房ノートの作りへ1つずつ移す。
+  - ver.144：ブロックワークの商品の設定（これまで商品タブの中の `.pbody`）は部品 `PB`（`emb` のときは「原価計算で編集」・複製・削除を出さない）。登録済み商品の詳細の「作り方・在庫の決まり」（`#pd-bw-card`・`#pd-bw-host`）に、別の部屋（shadow DOM）を作って `W.__bwMountProduct(場所, ブロックワークの商品id)` で出す（`PBX`：本体の `window.__bwApi={s,U}` を見て、`__bwSubs` で描き直す。見た目は `ms` を部屋の中にも入れる）。部屋は `rt.addRoom`（document の受け口を同じに付ける）・数字パッドは `__bwNumApply`。ブロックワークにない商品は「ブロックワークに入れる」（`__bwAddProduct`）。商品タブで、原価計算とつながっている商品（`window.__atelierFindProduct(番号, 名前)`）を押すと `bw-open-detail` で登録済み商品の詳細へ（戻るは「← ブロックワークに戻る」、`detailFromBw`）。つながっていない商品・原価計算の「ブロックワークで編集する」（`__bwInline`）はこれまでどおり商品タブの中で開く。`markBlockworkStale` は、ブロックワークが持っている値（`bwLastSeen`）と同じなら読み直さない。
   - 保存は iframe → 親へ `postMessage({type:'bw-storage', ...})` で橋渡し（親が `state.blockworkValue` を持つ）。
   - そのほかのメッセージ：`bw-open-genka`（原価計算を開く）、`bw-open-product`（親→iframe：商品を開く。iframe は開けたら `bw-product-opened` を返し、親は送るのをやめる。何度も送ると開き直して画面が上に戻る）、`bw-open-stocktake`（棚卸しを開く）、`bw-numpad`。
   - 注文・イベントの候補（グループ・資材）は、iframe から親の `window.__atelierBwExtra()` を呼んで受け取る。注文は `kind`（gift/deco/other）・`time`・`paid`・`handover`（bara/wrap）・`smallBag`・`mats`、中身はグループなら `{grp, gname, pids, qty}`。
