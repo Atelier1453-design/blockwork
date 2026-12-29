@@ -1520,7 +1520,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.153</div>
+      <div class="brand-ver">ver.154</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -2700,6 +2700,11 @@
       </div>
       <span class="hint" style="margin-top:4px;">価格を変えて保存すると「価格を更新しますか？」と聞きます。「はい」で更新日が今月になります。</span>
     </div>
+    <div class="field mm-ev-block">
+      <label>行事（季節）</label>
+      <div id="mm-ev-list" class="tag-chips"></div>
+      <span class="hint" style="margin-top:4px;">タップでいくつでも選べます。何も選ばなければ「通年」（いつでも使う）。行事カレンダーの行事の画面に、この行事の材料として出ます。ギフト用の資材は、行事を付けるとギフトの組み合わせでその行事を選んだときだけ使います（通年でも行事でも使うものは「通年」と行事の両方に）。</span>
+    </div>
     <div class="field" id="mm-giftbox-block">
       <label class="skip-toggle mm-gift-use"><input type="checkbox" id="mm-gift-use">ギフト用（ギフトの器・資材として使う）</label>
       <div id="mm-gift-body" hidden>
@@ -2729,11 +2734,6 @@
         <div id="mm-gw-list" class="mm-gw-list"></div>
         <label class="skip-toggle" style="margin-top:2px;"><input type="checkbox" id="mm-gw-noprice">値段には入れない（販売価格では0円）</label>
         <span class="hint" style="margin-top:4px;">どの器で使うかは、器（箱・袋・缶など）の資材を開いて「ギフトのセット」で決めます。添えもの（ショップカード・チラシ・説明書きなど）は、はじめから値段に入れません。</span>
-      </div>
-      <div class="mm-ev-block" style="margin-top:12px;">
-        <label>行事（季節）</label>
-        <div id="mm-ev-list" class="tag-chips"></div>
-        <span class="hint" style="margin-top:4px;">タップでいくつでも選べます。何も選ばなければ「通年」（いつでも使う）。行事を付けたものは、ギフトの組み合わせでその行事を選んだときだけ使います。通年でも行事でも使うものは「通年」と行事の両方に。</span>
       </div>
       </div>
     </div>
@@ -4804,7 +4804,7 @@
     openConfirmModal('「' + m.name + '」の在庫はありますか？', function(){
       st.skip[key] = 1; delete st.counts[key];
       stRowChanged(row, key, st);
-    }, 'あるけど数えない', '無いので品目を削除する', function(){
+    }, '棚卸ししない', '無いので品目を削除する', function(){
       if(!state.dbxReady){ showToast('Dropboxに接続されていません'); return; }
       var users = productsUsingMaterial(m.name);
       // 前の年の棚卸しに数が入っていれば、その年の一覧からも消えることを知らせる
@@ -10762,9 +10762,9 @@
         m.giftRole = role === '__auto__' ? null : role;
         if(role !== 'none') m.giftUse = true;
       }
-      if(evAdd && kindOf(m) === 'supply'){
+      if(evAdd){
         if(evAdd === '__clear__') m.giftEvents = null;
-        else { var es = giftEventsOf(m).slice(); if(es.indexOf(evAdd) < 0) es.push(evAdd); m.giftEvents = es; m.giftUse = true; }
+        else { var es = giftEventsOf(m).slice(); if(es.indexOf(evAdd) < 0) es.push(evAdd); m.giftEvents = es; if(kindOf(m) === 'supply') m.giftUse = true; }
       }
       if(noUp) m.noUpdate = noUp === '1';
       if(bu) m.buyUnit = bu === '__clear__' ? '' : bu;
@@ -12095,10 +12095,9 @@
       data.giftSet = gs;
     } else data.giftBox = null;
     data.giftUse = mmKind === 'supply' && document.getElementById('mm-gift-use').checked;
-    if(mmKind === 'supply'){
-      var evSel = [].map.call(document.querySelectorAll('#mm-ev-list .tag-chip.on'), function(c){ return c.dataset.ev; });
-      data.giftEvents = evSel.length ? evSel : null;   // 画面の順（通年 → カレンダーの順）のまま
-    } else data.giftEvents = null;
+    // 行事（季節）のタグは、原材料・資材のどちらにも付けられる
+    var evSel = [].map.call(document.querySelectorAll('#mm-ev-list .tag-chip.on'), function(c){ return c.dataset.ev; });
+    data.giftEvents = evSel.length ? evSel : null;   // 画面の順（通年 → カレンダーの順）のまま
     // どの入れ物で使うかは入れ物の「ギフトのセット」で決める（前の giftWith は、まだ移していない入れ物のために残す）
     if(mmKind === 'supply' && !data.giftBox){
       data.giftNoPrice = !!document.getElementById('mm-gw-noprice').checked;
@@ -12610,10 +12609,13 @@
         '<button type="button" class="btn btn-sm' + (plan === 'yes' ? ' btn-primary' : '') + '" data-plan="yes">計画に組み込む</button>' +
         '<button type="button" class="btn btn-sm' + (plan === 'no' ? ' btn-primary' : '') + '" data-plan="no">組み込まない</button>' +
         '<span class="hint" style="margin:0;">' + (plan === 'yes' ? '目安の数を、売れ方の見込みに合わせて、売れる前の日までに少しずつ作る計画が入ります（ふだんも売っている商品は、ふだんの分に上乗せ）。' : plan === 'no' ? '計画には入れません（知らせるだけ）。' : '準備がはじまる日に、聞きます。') + '</span></div>';
+      var matsFood = mats.filter(function(m){ return kindOf(m) !== 'supply'; });
+      mats = mats.filter(function(m){ return kindOf(m) === 'supply'; });
+      if(matsFood.length) h += '<h4>この行事の原材料（行事のタグ「' + escapeHtml(tag) + '」）</h4><div class="ev-mats"><div class="ev-mrole">' + matsFood.map(function(m){ return '<div class="ev-mline">' + escapeHtml(m.name) + '</div>'; }).join('') + '</div></div>';
       h += '<h4>この行事の資材（行事のタグ「' + escapeHtml(tag) + '」）</h4>' + (mats.length ? '<div class="ev-mats">' + GIFT_ROLE_ORDER.concat(giftCustomRoles().map(function(r){ return r.id; })).map(function(k){
           var ms = mats.filter(function(m){ var r = giftRoleOf(m); return r === k || (k === 'other' && !GIFT_ROLES[r] && !giftCustomRoles().some(function(c){ return c.id === r; })); });
           return ms.length ? '<div class="ev-mrole"><div class="ev-mrole-h"><span class="mat-role r-' + giftRoleCss(k) + '">' + escapeHtml(giftRoleName(k)) + '</span></div>' + ms.map(function(m){ return '<div class="ev-mline">' + escapeHtml(m.name) + '</div>'; }).join('') + '</div>' : '';
-        }).join('') + '</div>' :'<p class="hint">この行事のタグが付いた資材はありません（原材料マスタの資材で「行事」を選ぶと出ます）。</p>');
+        }).join('') + '</div>' :'<p class="hint">この行事のタグが付いた資材はありません（原材料マスタの材料の編集で「行事」を選ぶと出ます）。</p>');
       h += '<button type="button" class="btn btn-sm" id="ev-to-gm">この行事でギフトの組み合わせを開く</button>';
     }
     h += '<h4>' + year + '年の振り返り</h4>' + (o && o.gift ? evRecord(o) : '') +
