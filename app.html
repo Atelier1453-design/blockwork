@@ -843,6 +843,9 @@
   .modal-actions.three #confirm-modal-alt{order:1;}
   .modal-actions.three #confirm-modal-ok{order:2;}
   .modal-actions.three #confirm-modal-cancel{order:3; grid-column:1 / -1; justify-self:center; width:auto; min-width:40%;}
+  .modal-actions.three.stack{grid-template-columns:1fr;}
+  .modal-actions.three.stack #confirm-modal-ok{order:1;}
+  .modal-actions.three.stack #confirm-modal-alt{order:2;}
   .sga-mode-row select{font-size:16px; padding:6px 8px; margin-bottom:6px; max-width:100%;}
   tr.ing-foot td.ing-qty-sum{font-weight:700; font-size:16px; color:#3f6b2a; white-space:nowrap;}
   tr.ing-foot td.ing-qty-sum-u{font-weight:400;}
@@ -1517,7 +1520,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.152</div>
+      <div class="brand-ver">ver.153</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -4787,8 +4790,43 @@
     }
     if(e.target.closest('button.st-sk')){
       if(st.locked) return;
-      if(st.skip[key]){ delete st.skip[key]; }
-      else { st.skip[key] = 1; delete st.counts[key]; }
+      if(st.skip[key]){ delete st.skip[key]; stRowChanged(row, key, st); return; }
+      // 材料は「在庫はありますか？」→ あるけど数えない／無いので品目を削除する
+      if(key.charAt(0) === 'm'){
+        var m = state.materials.find(function(x){ return x.id === key.slice(2); });
+        if(m){ stAskSkipMaterial(m, row, key, st); return; }
+      }
+      st.skip[key] = 1; delete st.counts[key];
+      stRowChanged(row, key, st);
+    }
+  });
+  function stAskSkipMaterial(m, row, key, st){
+    openConfirmModal('「' + m.name + '」の在庫はありますか？', function(){
+      st.skip[key] = 1; delete st.counts[key];
+      stRowChanged(row, key, st);
+    }, 'あるけど数えない', '無いので品目を削除する', function(){
+      if(!state.dbxReady){ showToast('Dropboxに接続されていません'); return; }
+      var users = productsUsingMaterial(m.name);
+      // 前の年の棚卸しに数が入っていれば、その年の一覧からも消えることを知らせる
+      var all = stocktakesAll();
+      var yrs = Object.keys(all).filter(function(y){ return y !== String(stYear) && all[y].counts && all[y].counts[key]; }).sort();
+      var msg = (users.length
+        ? '「' + m.name + '」は、次の商品に使っています。\n' + users.slice(0, 8).map(function(p){ return '・' + p.name; }).join('\n') +
+          (users.length > 8 ? '\n　ほか' + (users.length - 8) + '品' : '') + '\n\nそれでも原材料マスタから削除しますか？\n\n削除すると、その商品の原価計算では「原材料マスタに未登録」になります（材料名と前の単価は残ります）。'
+        : '「' + m.name + '」を原材料マスタから削除しますか？\nもとに戻せません。') +
+        (yrs.length ? '\n\n' + yrs.join('・') + '年の棚卸しに数が入っています。削除すると、その年の棚卸しの一覧からも消えます。' : '');
+      setTimeout(function(){
+        openConfirmModal(msg, function(){
+          deleteMaterialNow(m);
+          delete st.counts[key]; delete st.skip[key];
+          renderStocktakeBody();
+          showToast('「' + m.name + '」を削除しました');
+        }, '削除する');
+      }, 0);
+    }, {stack:true});
+  }
+  function stRowChanged(row, key, st){
+    {
       st.updatedAt = new Date().toISOString();
       var items = stItems();
       var it = items.find(function(x){ return x.key === key; });
@@ -4799,7 +4837,7 @@
       stRefresh(items, st);
       scheduleSave();
     }
-  });
+  }
   // カテゴリのチップ：そのカテゴリを開いて、止まっている段のすぐ下へ
   document.getElementById('st-chips').addEventListener('click', function(e){
     var c = e.target.closest('.cat-chip');
@@ -11499,6 +11537,16 @@
       });
     });
   }
+  function deleteMaterialNow(m){
+    var i = state.materials.indexOf(m);
+    if(i >= 0) state.materials.splice(i, 1);
+    rebuildMaterialIndex();
+    rebuildCategoryList();
+    rebuildMaterialCategories();
+    rebuildMaterialCategoryFilter();
+    renderMaterialTable();
+    scheduleSave();
+  }
   document.getElementById('mm-delete').addEventListener('click', function(){
     var m = state.materials.find(function(x){ return x.id === materialModalEditId; });
     if(!m) return;
@@ -11509,14 +11557,7 @@
         (users.length > 8 ? ' ほか' + (users.length - 8) + '品' : '') + 'で使っていますが、消しますか？\n\n消すと、その商品の原価計算では「原材料マスタに未登録」になります（材料名と前の単価は残ります）。'
       : '「' + m.name + '」を原材料マスタから消しますか？';
     openConfirmModal(msg, function(){
-      var i = state.materials.indexOf(m);
-      if(i >= 0) state.materials.splice(i, 1);
-      rebuildMaterialIndex();
-      rebuildCategoryList();
-      rebuildMaterialCategories();
-      rebuildMaterialCategoryFilter();
-      renderMaterialTable();
-      scheduleSave();
+      deleteMaterialNow(m);
       closeMaterialModal();
       showToast('「' + m.name + '」を消しました');
     });
@@ -12154,8 +12195,10 @@
 
   // ---- generic confirm modal ----
   // okLabel：決定ボタンの文字（省略すると「削除する」）
-  function openConfirmModal(message, onOk, okLabel, altLabel, onAlt){
+  // opts.stack：選ぶボタンを1つずつ縦に並べる（言葉が長い問いかけのとき）
+  function openConfirmModal(message, onOk, okLabel, altLabel, onAlt, opts){
     document.getElementById('confirm-modal-message').textContent = message;
+    document.querySelector('#confirm-modal-backdrop .modal-actions').classList.toggle('stack', !!(opts && opts.stack));
     // 3つ目のボタン（「保存しないで移動」など）
     var altBtn = document.getElementById('confirm-modal-alt');
     var freshAlt = altBtn.cloneNode(true);

@@ -26,7 +26,7 @@ for(const vp of [{width:1180,height:820},{width:820,height:1180}]){
  // チョコレートを全部数える（0 も数えた）・1つは棚卸ししない
  const nrow=await p.locator(G('チョコレート')+' .st-row').count();
  for(let i=0;i<nrow;i++){const r=p.locator(G('チョコレート')+' .st-row').nth(i);
-  if(i===3){await r.locator('button.st-sk').click();continue;}
+  if(i===3){await r.locator('button.st-sk').click();await p.waitForTimeout(200);await p.click('#confirm-modal-ok');await p.waitForTimeout(200);continue;}
   const inp=r.locator('input').last();await inp.click();await inp.fill(String(i));await inp.press('Tab');}
  await p.waitForTimeout(300);
  const r=await p.evaluate(()=>{const d=[...document.querySelectorAll('details.st-group')].find(d=>d.dataset.g.endsWith('/チョコレート'));
