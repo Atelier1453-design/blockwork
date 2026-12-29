@@ -1230,14 +1230,27 @@
   table.st-sum tr.st-sec td{font-weight:700; background:var(--surface-2);}
   table.st-sum tr.st-sub td:first-child{padding-left:28px; color:var(--ink-soft);}
   table.st-sum tr.st-total td{font-weight:700; font-size:17px; border-bottom:none; border-top:2px solid var(--ink-soft); color:var(--accent-strong);}
-  .st-tabs{display:flex; gap:8px; margin:16px 0 10px; flex-wrap:wrap;}
+  .st-sticky{position:sticky; top:0; z-index:15; background:var(--bg); margin:16px -4px 10px; padding:8px 4px 2px;}
+  .st-sticky.is-stuck{box-shadow:0 6px 8px -8px rgba(43,33,23,.35);}
+  .st-toprow{display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-bottom:8px;}
+  .st-tabs{display:flex; gap:8px; flex-wrap:wrap;}
+  .st-prog{margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+  .st-prog b{font-size:18px; color:var(--accent-strong); font-variant-numeric:tabular-nums;}
+  .st-prog .bar{width:120px; height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border);}
+  .st-prog .bar i{display:block; height:100%; background:var(--accent);}
+  .st-chips{margin:0 0 6px;}
+  .st-chips .cat-chip{white-space:nowrap; font-size:13px; padding:5px 11px;}
+  .st-chips .cat-chip.done{background:#eef3e6; border-color:#b9c9a3;}
+  .st-chips .cat-chip .ck{color:#5b7a3a; font-weight:700;}
   .st-tab{border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:8px 16px; font:inherit; font-size:14px; color:var(--ink-soft); cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:1px;}
   .st-tab b{font-size:15px; color:var(--ink);}
-  .st-tab span{font-size:12px;}
+  .st-tab span{font-size:12px; white-space:nowrap;}
+  .st-tab span em{font-style:normal; margin-left:10px;}
   .st-tab.on{background:var(--accent); border-color:var(--accent); color:#fff;}
   .st-tab.on b{color:#fff;}
   .st-filter{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:10px;}
-  .st-filter input[type=text]{flex:1 1 220px; max-width:360px; border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:8px 12px; font-size:16px; color:var(--ink);}
+  .st-filter .btn{white-space:nowrap;}
+  .st-filter input[type=text]{flex:1 1 160px; max-width:360px; border:1px solid var(--border); background:var(--surface); border-radius:10px; padding:8px 12px; font-size:16px; color:var(--ink);}
   .st-label{display:flex; justify-content:space-between; align-items:baseline; margin:18px 2px 8px; font-size:16px; font-weight:700; color:var(--accent-strong);}
   .st-label span{font-variant-numeric:tabular-nums;}
   details.st-group{border:1px solid var(--border); border-radius:12px; background:var(--surface); margin-bottom:10px; overflow:hidden;}
@@ -1245,9 +1258,17 @@
   details.st-group > summary::-webkit-details-marker{display:none;}
   details.st-group > summary::before{content:"▸"; font-size:12px; color:var(--ink-faint);}
   details.st-group[open] > summary::before{content:"▾";}
-  details.st-group > summary .st-gcnt{font-weight:400; font-size:12px; color:var(--ink-faint);}
+  details.st-group > summary .st-gcnt{font-weight:400; font-size:12px; color:var(--ink-faint); white-space:nowrap;}
+  details.st-group > summary .st-gck{color:#5b7a3a; font-weight:700;}
+  details.st-group.done > summary{background:#eef3e6;}
   details.st-group > summary .st-gamt{margin-left:auto; font-variant-numeric:tabular-nums;}
-  .st-row{display:grid; grid-template-columns:minmax(0,1fr) auto 104px; grid-template-areas:"name in amt" "cost in amt"; gap:2px 14px; align-items:center; padding:8px 14px; border-top:1px solid var(--border);}
+  .st-row{display:grid; grid-template-columns:minmax(0,1fr) auto 96px auto; grid-template-areas:"name in amt sk" "cost in amt sk"; gap:2px 12px; align-items:center; padding:8px 14px; border-top:1px solid var(--border);}
+  .st-row .st-nm{word-break:keep-all; overflow-wrap:anywhere; border:0; background:none; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; text-decoration:underline dotted var(--ink-faint); text-underline-offset:3px;}
+  .st-row .st-old{color:var(--ink-faint); margin-left:.8em; white-space:nowrap;}
+  .st-row .st-sk{grid-area:sk; white-space:nowrap; font-size:12px; padding:5px 9px;}
+  .st-row.skipped{background:transparent;}
+  .st-row.skipped .st-name, .st-row.skipped .st-cost{opacity:.45;}
+  .st-row.skipped .st-in{font-size:12px; color:var(--ink-faint);}
   .st-row.counted{background:#fdf8e6;}
   .st-row .st-name{grid-area:name; font-size:15px; min-width:0;}
   .st-row .st-name .pcode{font-size:11.5px; font-weight:700; color:var(--accent-strong); margin-right:6px;}
@@ -1258,8 +1279,14 @@
   .st-row .st-amt{grid-area:amt; text-align:right; font-variant-numeric:tabular-nums; font-weight:700;}
   .st-row .st-amt.zero{color:var(--ink-faint); font-weight:400;}
   #st-print{display:none;}
+  /* iPad の縦（左のメニューを引くと幅が足りない）：1行目に名前と金額、2行目に値段、3行目に数の欄と「棚卸ししない」 */
+  @media (max-width: 1000px){
+    .st-row{grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name amt" "cost amt" "in sk"; gap:4px 12px;}
+    .st-row .st-in{flex-wrap:wrap; margin-top:4px;}
+    .st-row .st-sk{justify-self:end;}
+  }
   @media (max-width: 700px){
-    .st-row{grid-template-columns:minmax(0,1fr) 90px; grid-template-areas:"name amt" "cost amt" "in in";}
+    .st-row{grid-template-columns:minmax(0,1fr) 90px; grid-template-areas:"name amt" "cost amt" "in sk";}
   }
 
   /* 印刷：レシピのページだけを出す */
@@ -1485,7 +1512,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.149</div>
+      <div class="brand-ver">ver.150</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -2543,7 +2570,10 @@
       </div>
       <p class="hint" id="st-lock-note" hidden></p>
       <div class="card section-card st-sumcard"><div id="st-summary"></div></div>
-      <div class="st-tabs" id="st-tabs"></div>
+      <div class="st-sticky" id="st-sticky">
+        <div class="st-toprow"><div class="st-tabs" id="st-tabs"></div><div class="st-prog" id="st-prog"></div></div>
+        <div class="cat-chips st-chips" id="st-chips"></div>
+      </div>
       <div class="st-filter">
         <input type="text" id="st-search" data-keep placeholder="品名・商品番号で探す…">
         <label class="skip-toggle"><input type="checkbox" id="st-only">数を入れたものだけ</label>
@@ -4439,9 +4469,13 @@
   function stCur(){
     var all = stocktakesAll();
     if(!stYear) stYear = stDefaultYear();
-    if(!all[stYear]) all[stYear] = {date: stYear + '-12-31', locked:false, counts:{}, prices:{}};
+    if(!all[stYear]){
+      // 「棚卸ししない」は、前の年に付けたものを引きつぐ（使わなくなった材料などを毎年外さなくてよいように）
+      var prev = all[String(Number(stYear) - 1)];
+      all[stYear] = {date: stYear + '-12-31', locked:false, counts:{}, prices:{}, skip: Object.assign({}, (prev && prev.skip) || {})};
+    }
     var s = all[stYear];
-    s.counts = s.counts || {}; s.prices = s.prices || {};
+    s.counts = s.counts || {}; s.prices = s.prices || {}; s.skip = s.skip || {};
     return s;
   }
   function stItems(){
@@ -4460,7 +4494,8 @@
       var k = kindOf(m);
       var lab = m.costLabel || costLabelsFor(k)[0] || '（品目なし）';
       var cat = m.category || '（カテゴリなし）';
-      items.push({key:'m:' + m.id, kind:'m', sec:'mat', label:lab, mkind:k, grp:groupOf(m.category), group:cat, name:m.name,
+      items.push({key:'m:' + m.id, kind:'m', sec:'mat', label:lab, mkind:k, grp:groupOf(m.category), group:cat, name:m.name, mid:m.id,
+        upd: m.noUpdate ? '' : String(m.priceUpdatedAt || ''),
         unit: m.unit || '', pack: Number(m.qty) || 0, packPrice: (Number(m.price) || 0) * (Number(m.unitPrice) ? matUnitPrice(m) / Number(m.unitPrice) : 1), cost: matUnitPrice(m)});
     });
     return items;
@@ -4470,6 +4505,9 @@
     if(it.kind === 'p') return Number(c.n) || 0;
     return (Number(c.packs) || 0) * (it.pack || 0) + (Number(c.loose) || 0);
   }
+  // 数を入れたか（0 と入れたものも「数えた」）・「棚卸ししない」にしたか
+  function stDone(it, st){ var c = st.counts[it.key]; return !!(c && Object.keys(c).length); }
+  function stSkipped(it, st){ return !!(st.skip && st.skip[it.key]); }
   function stUnitCost(it, st){ return (st.locked && st.prices[it.key] != null) ? Number(st.prices[it.key]) : it.cost; }
   function stAmount(it, st){ return stQty(it, st.counts[it.key]) * stUnitCost(it, st); }
   function stLabels(){
@@ -4507,21 +4545,43 @@
     var c = st.counts[it.key] || {};
     var q = stQty(it, c), a = q * stUnitCost(it, st);
     var dis = st.locked ? ' disabled' : '';
+    var sk = stSkipped(it, st);
     var costTxt, inHtml;
     if(it.kind === 'p'){
       costTxt = '原価 ' + fmtYen2(stUnitCost(it, st)) + ' / ' + escapeHtml(it.unit);
       inHtml = '<input type="number" min="0" step="any" inputmode="decimal" data-f="n" value="'+(c.n != null ? c.n : '')+'"'+dis+'>' + escapeHtml(it.unit);
     } else {
-      costTxt = (it.pack ? '1袋・箱 ' + fmtNum(it.pack) + escapeHtml(it.unit) + ' ' + fmtYen(it.packPrice) + '（' : '（') +
-        '¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit) + '）';
-      inHtml = (it.pack ? '<input type="number" min="0" step="any" inputmode="decimal" data-f="packs" value="'+(c.packs != null ? c.packs : '')+'"'+dis+'>袋・箱 ＋ ' : '') +
-        '<input type="number" min="0" step="any" inputmode="decimal" data-f="loose" value="'+(c.loose != null ? c.loose : '')+'"'+dis+'>' + escapeHtml(it.unit || '') + (it.pack ? '（ばら）' : '');
+      // 袋・箱で数える欄は、原材料マスタの容量・単位（買うときの1つ分）で出す。1つ分が1単位なら欄は1つだけ
+      var packTxt = fmtNum(it.pack) + escapeHtml(it.unit);
+      var showPacks = it.pack && (it.pack !== 1 || c.packs != null);
+      var old = '';
+      if(it.upd && it.upd.slice(0, 4) !== String(stYear)) old = '<span class="st-old">値段の更新 ' + escapeHtml(fmtYm(it.upd)) + '</span>';
+      costTxt = ((it.pack && it.pack !== 1) ? packTxt + ' ' + fmtYen(it.packPrice) + '（¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit) + '）'
+        : '¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit)) + old;
+      inHtml = (showPacks ? '<input type="number" min="0" step="any" inputmode="decimal" data-f="packs" value="'+(c.packs != null ? c.packs : '')+'"'+dis+'>× ' + packTxt + ' ＋ ' : '') +
+        '<input type="number" min="0" step="any" inputmode="decimal" data-f="loose" value="'+(c.loose != null ? c.loose : '')+'"'+dis+'>' + escapeHtml(it.unit || '') + (showPacks ? '（ばら）' : '');
     }
-    return '<div class="st-row'+(q ? ' counted' : '')+'" data-key="'+escapeHtml(it.key)+'">' +
-      '<div class="st-name">'+(it.code ? '<span class="pcode">'+escapeHtml(it.code)+'</span>' : '')+escapeHtml(it.name)+'</div>' +
+    if(sk) inHtml = '棚卸ししない';
+    var skBtn = st.locked ? '<span class="st-sk"></span>' : '<button type="button" class="btn btn-sm btn-ghost st-sk">'+(sk ? '数える' : '棚卸ししない')+'</button>';
+    return '<div class="st-row'+(sk ? ' skipped' : (stDone(it, st) ? ' counted' : ''))+'" data-key="'+escapeHtml(it.key)+'">' +
+      '<div class="st-name">'+(it.code ? '<span class="pcode">'+escapeHtml(it.code)+'</span>' : '')+'<button type="button" class="st-nm">'+nameWrapHtml(it.name)+'</button></div>' +
       '<div class="st-cost">'+costTxt+'</div>' +
       '<div class="st-in">'+inHtml+'</div>' +
-      '<div class="st-amt'+(a ? '' : ' zero')+'">'+(a ? fmtYen(a) : '—')+'</div></div>';
+      '<div class="st-amt'+(a ? '' : ' zero')+'">'+(a ? fmtYen(a) : '—')+'</div>' + skBtn + '</div>';
+  }
+  // 名前は切れ目のよい所（の・と・「・」のあと、（ の前・ ）のあと）だけで折り返す
+  function nameWrapHtml(name){
+    // 「と」は前がカタカナ・漢字のときだけ（「アーモンドと」はよい、「とても」「ちょっと」は折らない）
+    return escapeHtml(name || '').replace(/(.?)([のと・）)])(?=[^・）)（(])/g, function(m, pv, c){
+      if(c === 'と' && !/[ァ-ヶー一-龯]/.test(pv)) return m;
+      return pv + c + '<wbr>';
+    }).replace(/(.)([（(])/g, '$1<wbr>$2');
+  }
+  // 数えた数（棚卸ししないものは数に入れない）
+  function stProg(list, st){
+    var n = 0, d = 0;
+    list.forEach(function(it){ if(stSkipped(it, st)) return; n++; if(stDone(it, st)) d++; });
+    return {n:n, d:d, ok: d === n};
   }
   function stVisible(it, st){
     var q = (document.getElementById('st-search').value || '').trim().toLowerCase();
@@ -4530,14 +4590,21 @@
     if(!q) return true;
     return (it.name || '').toLowerCase().indexOf(q) >= 0 || (it.code || '').toLowerCase().indexOf(q) >= 0 || (it.group || '').toLowerCase().indexOf(q) >= 0;
   }
+  function stGroupHead(list, st){
+    var amt = 0;
+    list.forEach(function(it){ amt += stAmount(it, st); });
+    var P = stProg(list, st);
+    return {P:P, cnt:(P.ok ? '<span class="st-gck">✓</span> ' : '') + P.d + ' / ' + P.n + '品', amt: amt ? fmtYen(amt) : ''};
+  }
   function stGroupHtml(gkey, title, list, st, defOpen){
-    var cnt = 0, amt = 0;
-    list.forEach(function(it){ var q = stQty(it, st.counts[it.key]); if(q){ cnt++; amt += q * stUnitCost(it, st); } });
+    var H = stGroupHead(list, st);
     var filtering = !!(document.getElementById('st-search').value || '').trim() || document.getElementById('st-only').checked;
     var open = filtering || (stOpen[gkey] != null ? stOpen[gkey] : defOpen);
-    return '<details class="st-group" data-g="'+escapeHtml(gkey)+'"'+(open ? ' open' : '')+'><summary>'+escapeHtml(title) +
-      '<span class="st-gcnt">'+cnt+' / '+list.length+'品</span><span class="st-gamt">'+(amt ? fmtYen(amt) : '')+'</span></summary>' +
-      list.map(function(it){ return stRowHtml(it, st); }).join('') + '</details>';
+    // 棚卸ししないものは、そのカテゴリの下へ
+    var rows = list.filter(function(it){ return !stSkipped(it, st); }).concat(list.filter(function(it){ return stSkipped(it, st); }));
+    return '<details class="st-group'+(H.P.ok ? ' done' : '')+'" data-g="'+escapeHtml(gkey)+'"'+(open ? ' open' : '')+'><summary>'+escapeHtml(title) +
+      '<span class="st-gcnt">'+H.cnt+'</span><span class="st-gamt">'+H.amt+'</span></summary>' +
+      rows.map(function(it){ return stRowHtml(it, st); }).join('') + '</details>';
   }
   function renderStocktake(){
     var st = stCur();
@@ -4558,34 +4625,23 @@
     note.textContent = st.locked ? ('確定しました（' + (st.lockedAt ? st.lockedAt.slice(0, 10) : '') + '）。単価は確定したときのもので計算しています。あとで原材料の値段を変えても、この年の金額は変わりません。') : '';
     renderStocktakeBody();
   }
-  function renderStocktakeBody(){
-    var st = stCur();
-    var items = stItems();
-    document.getElementById('st-summary').innerHTML = stSummaryHtml(items, st);
-    var T = stTotals(items, st);
-    var L = stLabels();
-    var secAmt = {prod:T.amt['製品'] || 0, wip:T.amt['仕掛品'] || 0,
-      mat:Object.keys(T.amt).filter(function(k){ return k !== '製品' && k !== '仕掛品'; }).reduce(function(s, k){ return s + T.amt[k]; }, 0)};
-    var tabs = [['prod', '製品'], ['wip', '仕掛品'], ['mat', '原材料・資材']];
-    document.getElementById('st-tabs').innerHTML = tabs.map(function(t){
-      return '<button type="button" class="st-tab'+(stTab === t[0] ? ' on' : '')+'" data-tab="'+t[0]+'"><b>'+t[1]+'</b><span>'+fmtYen(secAmt[t[0]])+'</span></button>';
-    }).join('');
+  // いまのタブのカテゴリ（見出しとチップに使う）。原材料・資材は 品目 → 中カテゴリ → 小カテゴリ
+  var stGroupsNow = [];
+  function stBuildGroups(items, st){
     var list = items.filter(function(it){ return it.sec === stTab && stVisible(it, st); });
-    var h = '';
+    var out = [];
     if(stTab !== 'mat'){
       var groups = [];
       list.forEach(function(it){ if(groups.indexOf(it.group) < 0) groups.push(it.group); });
-      h = groups.map(function(gname){
-        return stGroupHtml(stTab + ':' + gname, gname, list.filter(function(it){ return it.group === gname; }), st, true);
-      }).join('');
-      if(!list.length) h = '<p class="hint" style="padding:12px;">'+(stTab === 'wip' ? 'カテゴリが「仕掛品」の商品がありません。' : '該当する商品がありません。')+'</p>';
+      groups.forEach(function(gname){
+        out.push({key:stTab + ':' + gname, title:gname, chip:gname, list:list.filter(function(it){ return it.group === gname; }), defOpen:true});
+      });
     } else {
-      var labels = L.all.slice(2);
+      var L = stLabels(), labels = L.all.slice(2);
       list.forEach(function(it){ if(labels.indexOf(it.label) < 0) labels.push(it.label); });
       labels.forEach(function(lab){
         var inLab = list.filter(function(it){ return it.label === lab; });
         if(!inLab.length) return;
-        h += '<div class="st-label">'+escapeHtml(lab)+'<span>'+fmtYen(T.amt[lab] || 0)+'</span></div>';
         var grps = [];
         inLab.forEach(function(it){ if(grps.indexOf(it.grp) < 0) grps.push(it.grp); });
         orderedGroups(grps).forEach(function(gr){
@@ -4593,19 +4649,75 @@
           var cats = [];
           inG.forEach(function(it){ if(cats.indexOf(it.group) < 0) cats.push(it.group); });
           orderedCategories(gr, cats).forEach(function(cat){
-            var rows = inG.filter(function(it){ return it.group === cat; }).sort(function(a, b){ return (a.name || '').localeCompare(b.name || '', 'ja'); });
-            h += stGroupHtml('mat:' + lab + ':' + gr + '/' + cat, gr + ' ▸ ' + cat, rows, st, false);
+            var rows = inG.filter(function(it){ return it.group === cat; }).sort(function(x, y){ return (x.name || '').localeCompare(y.name || '', 'ja'); });
+            out.push({key:'mat:' + lab + ':' + gr + '/' + cat, title:gr + ' ▸ ' + cat, chip:cat, label:lab, list:rows, defOpen:false});
           });
         });
       });
-      if(!h) h = '<p class="hint" style="padding:12px;">該当する材料がありません。</p>';
+      // 同じ名前のカテゴリが2つの品目にあるときは、チップに品目も出す
+      var seen = {};
+      out.forEach(function(g){ seen[g.chip] = (seen[g.chip] || 0) + 1; });
+      out.forEach(function(g){ if(seen[g.chip] > 1) g.chip += '（' + g.label + '）'; });
     }
+    return out;
+  }
+  function stSecAmt(T){
+    return {prod:T.amt['製品'] || 0, wip:T.amt['仕掛品'] || 0,
+      mat:Object.keys(T.amt).filter(function(k){ return k !== '製品' && k !== '仕掛品'; }).reduce(function(s, k){ return s + T.amt[k]; }, 0)};
+  }
+  // タブ・全体の％・カテゴリのチップ（数を入れるたびに、ここだけ書きかえる）
+  function stRenderMeta(items, st){
+    var T = stTotals(items, st), secAmt = stSecAmt(T);
+    var tabs = [['prod', '製品'], ['wip', '仕掛品'], ['mat', '原材料・資材']];
+    document.getElementById('st-tabs').innerHTML = tabs.map(function(t){
+      var P = stProg(items.filter(function(it){ return it.sec === t[0]; }), st);
+      return '<button type="button" class="st-tab'+(stTab === t[0] ? ' on' : '')+'" data-tab="'+t[0]+'"><b>'+t[1]+(P.n && P.ok ? ' ✓' : '')+'</b><span>'+fmtYen(secAmt[t[0]])+(P.n ? '<em>'+P.d+' / '+P.n+'品</em>' : '')+'</span></button>';
+    }).join('');
+    var A = stProg(items, st), pct = A.n ? Math.floor(A.d / A.n * 100) : 0;
+    document.getElementById('st-prog').innerHTML = '全体 <b>'+pct+'%</b><span class="bar"><i style="width:'+pct+'%"></i></span>'+A.d+' / '+A.n+'品';
+    document.getElementById('st-chips').innerHTML = stGroupsNow.map(function(g, i){
+      var P = stProg(g.list, st);
+      return '<button type="button" class="cat-chip'+(P.ok ? ' done' : '')+'" data-gi="'+i+'">'+escapeHtml(g.chip)+(P.ok ? ' <span class="ck">✓</span>' : '')+'</button>';
+    }).join('');
+  }
+  function renderStocktakeBody(){
+    var st = stCur();
+    var items = stItems();
+    document.getElementById('st-summary').innerHTML = stSummaryHtml(items, st);
+    var T = stTotals(items, st);
+    stGroupsNow = stBuildGroups(items, st);
+    stRenderMeta(items, st);
+    var h = '', lastLab = null;
+    stGroupsNow.forEach(function(g){
+      if(g.label && g.label !== lastLab){ lastLab = g.label; h += '<div class="st-label">'+escapeHtml(g.label)+'<span>'+fmtYen(T.amt[g.label] || 0)+'</span></div>'; }
+      h += stGroupHtml(g.key, g.title, g.list, st, g.defOpen);
+    });
+    if(!h) h = '<p class="hint" style="padding:12px;">'+(stTab === 'wip' ? 'カテゴリが「仕掛品」の商品がありません。' : stTab === 'mat' ? '該当する材料がありません。' : '該当する商品がありません。')+'</p>';
     var box = document.getElementById('st-list');
     box.innerHTML = h;
     box.querySelectorAll('details.st-group').forEach(function(d){
       d.addEventListener('toggle', function(){ stOpen[d.dataset.g] = d.open; });
     });
     applyNumericKeyboard(box);
+  }
+  // 数・棚卸ししないを変えたら、カテゴリの見出し・チップ・合計だけ書きかえる（入力中の欄からカーソルを外さない）
+  function stRefresh(items, st){
+    document.getElementById('st-summary').innerHTML = stSummaryHtml(items, st);
+    var T = stTotals(items, st);
+    stGroupsNow.forEach(function(g){
+      var det = [].slice.call(document.querySelectorAll('#st-list details.st-group')).find(function(d){ return d.dataset.g === g.key; });
+      if(!det) return;
+      g.list = g.list.map(function(o){ return items.find(function(x){ return x.key === o.key; }) || o; });
+      var H = stGroupHead(g.list, st);
+      det.querySelector('.st-gcnt').innerHTML = H.cnt;
+      det.querySelector('.st-gamt').textContent = H.amt;
+      det.classList.toggle('done', H.P.ok);
+    });
+    document.querySelectorAll('#st-list .st-label').forEach(function(x){
+      var lab = x.firstChild && x.firstChild.textContent;
+      if(lab) x.querySelector('span').textContent = fmtYen(T.amt[lab] || 0);
+    });
+    stRenderMeta(items, st);
   }
   // 数を入れたら、その行・グループ・合計だけ書きかえる（入力中の欄からカーソルを外さない）
   document.getElementById('st-list').addEventListener('input', function(e){
@@ -4628,29 +4740,8 @@
       var amtEl = row.querySelector('.st-amt');
       amtEl.textContent = a ? fmtYen(a) : '—';
       amtEl.classList.toggle('zero', !a);
-      row.classList.toggle('counted', !!stQty(it, st.counts[key]));
-      var det = row.closest('details.st-group');
-      if(det){
-        var cnt = 0, amt = 0, n = 0;
-        det.querySelectorAll('.st-row').forEach(function(r){
-          var x = items.find(function(y){ return y.key === r.dataset.key; });
-          n++;
-          if(!x) return;
-          var q = stQty(x, st.counts[x.key]);
-          if(q){ cnt++; amt += q * stUnitCost(x, st); }
-        });
-        det.querySelector('.st-gcnt').textContent = cnt + ' / ' + n + '品';
-        det.querySelector('.st-gamt').textContent = amt ? fmtYen(amt) : '';
-      }
-      document.getElementById('st-summary').innerHTML = stSummaryHtml(items, st);
-      var T = stTotals(items, st);
-      var secAmt = {prod:T.amt['製品'] || 0, wip:T.amt['仕掛品'] || 0,
-        mat:Object.keys(T.amt).filter(function(k){ return k !== '製品' && k !== '仕掛品'; }).reduce(function(s, k){ return s + T.amt[k]; }, 0)};
-      document.querySelectorAll('#st-tabs .st-tab').forEach(function(b){ b.querySelector('span').textContent = fmtYen(secAmt[b.dataset.tab]); });
-      if(it.label){
-        var labEl = [].slice.call(document.querySelectorAll('#st-list .st-label')).find(function(x){ return x.firstChild && x.firstChild.textContent === it.label; });
-        if(labEl) labEl.querySelector('span').textContent = fmtYen(T.amt[it.label] || 0);
-      }
+      row.classList.toggle('counted', stDone(it, st));
+      stRefresh(items, st);
     }
     scheduleSave();
   });
@@ -4660,6 +4751,64 @@
     stTab = b.dataset.tab;
     renderStocktakeBody();
   });
+  // 品名を押すと詳細へ（商品は登録済み商品の詳細、材料は材料の編集）・「棚卸ししない」「数える」
+  var stScrollY = 0, detailFromSt = false;
+  document.getElementById('st-list').addEventListener('click', function(e){
+    var row = e.target.closest('.st-row');
+    if(!row) return;
+    var key = row.dataset.key, st = stCur();
+    if(e.target.closest('.st-nm')){
+      var id = key.slice(2);
+      if(key.charAt(0) === 'p'){
+        stScrollY = window.pageYOffset || 0;
+        showProductDetail(id);
+        detailFromSt = true; pdBackLabel();
+      } else {
+        var m = state.materials.find(function(x){ return x.id === id; });
+        if(m) openMaterialModal(m, null, function(){ renderStocktakeBody(); });
+      }
+      return;
+    }
+    if(e.target.closest('button.st-sk')){
+      if(st.locked) return;
+      if(st.skip[key]){ delete st.skip[key]; }
+      else { st.skip[key] = 1; delete st.counts[key]; }
+      st.updatedAt = new Date().toISOString();
+      var items = stItems();
+      var it = items.find(function(x){ return x.key === key; });
+      if(it){
+        var tmp = document.createElement('div'); tmp.innerHTML = stRowHtml(it, st);
+        var nr = tmp.firstChild; row.replaceWith(nr); applyNumericKeyboard(nr);
+      }
+      stRefresh(items, st);
+      scheduleSave();
+    }
+  });
+  // カテゴリのチップ：そのカテゴリを開いて、止まっている段のすぐ下へ
+  document.getElementById('st-chips').addEventListener('click', function(e){
+    var c = e.target.closest('.cat-chip');
+    if(!c) return;
+    var g = stGroupsNow[Number(c.dataset.gi)];
+    if(!g) return;
+    var det = [].slice.call(document.querySelectorAll('#st-list details.st-group')).find(function(d){ return d.dataset.g === g.key; });
+    if(!det) return;
+    det.open = true; stOpen[g.key] = true;
+    var bar = document.getElementById('st-sticky');
+    var target = det;
+    var prev = det.previousElementSibling;
+    if(prev && prev.classList.contains('st-label')) target = prev;   // 品目の見出しの下の最初のカテゴリなら、見出しから見せる
+    var y = target.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8;
+    window.scrollTo(0, Math.max(0, y));
+  });
+  (function(){
+    function upd(){
+      var c = document.getElementById('st-sticky');
+      if(!c || !c.offsetParent) return;
+      c.classList.toggle('is-stuck', c.getBoundingClientRect().top <= 0.5 && window.scrollY > 0);
+    }
+    window.addEventListener('scroll', upd, {passive:true});
+    window.addEventListener('resize', upd);
+  })();
   var stSearchTimer = null;
   document.getElementById('st-search').addEventListener('input', function(){
     clearTimeout(stSearchTimer);
@@ -10279,7 +10428,7 @@
     // 一覧で下までスクロールしていても、詳細はいちばん上から見せる（戻ったときは一覧の元の位置へ）
     var fromList = document.getElementById('view-products').classList.contains('active');
     detailFromReview = false;
-    detailFromBw = false; pdBackLabel();
+    detailFromBw = false; detailFromSt = false; pdBackLabel();
     if(fromList) productListScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
     showView('product-detail');
     try{ window.scrollTo(0, 0); }catch(e){}
@@ -10379,13 +10528,14 @@
   });
   function pdBackLabel(){
     var b = document.querySelector('#view-product-detail .detail-back');
-    if(b) b.textContent = detailFromBw ? '← 「' + ({plan:'計画', stock:'在庫', events:'注文'}[bwGroupOf(bwCurTab)] || '計画の設定') + '」に戻る' : '← 一覧に戻る';
+    if(b) b.textContent = detailFromSt ? '← 棚卸しに戻る' : detailFromBw ? '← 「' + ({plan:'計画', stock:'在庫', events:'注文'}[bwGroupOf(bwCurTab)] || '計画の設定') + '」に戻る' : '← 一覧に戻る';
   }
   var productListScrollY = 0, detailFromReview = false;
   document.querySelector('#view-product-detail .detail-back').addEventListener('click', function(){
     // 値段の見直しから開いたときは、見直しの画面に戻る
     if(detailFromReview){ detailFromReview = false; showView('review'); return; }
     if(detailFromBw){ detailFromBw = false; pdBackLabel(); showView('blockwork'); return; }
+    if(detailFromSt){ detailFromSt = false; pdBackLabel(); showView('stocktake'); var sy = stScrollY; setTimeout(function(){ try{ window.scrollTo(0, sy); }catch(e){} }, 0); return; }
     var y = productListScrollY;
     // 一覧を描き直したあとに位置を戻す
     setTimeout(function(){ try{ window.scrollTo(0, y); }catch(e){} }, 0);
