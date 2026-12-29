@@ -752,6 +752,10 @@
   .cn-item.dup{color:var(--ink-faint);}
   .cn-item .cn-no{width:1.6em; text-align:right; color:var(--ink-faint); font-size:12px;}
   .cn-item.anchor{box-shadow:inset 4px 0 0 var(--accent);}
+  .mm-bu{display:flex; align-items:center; gap:10px;}
+  .mm-bu input{max-width:9em;}
+  .mm-bu-eq{font-size:14px; color:var(--ink-soft); white-space:nowrap;}
+  .mm-bu-chips{margin-top:6px;}
   .mm-nums{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end; margin-bottom:12px;}
   .mm-nums .field{flex:0 0 auto; max-width:none; margin:0;}
   .field input#mm-qty{width:7.5em;}
@@ -1512,7 +1516,7 @@
     <div class="brand">
       <div class="mark">ATELIER N</div>
       <h1>工房ノート</h1>
-      <div class="brand-ver">ver.150</div>
+      <div class="brand-ver">ver.151</div>
     </div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-label="メニューを折りたたむ">◀</button>
     <div class="nav">
@@ -1987,6 +1991,10 @@
           <div class="field" style="max-width:150px;">
             <label>行事を足す</label>
             <select id="mat-bulk-event"></select>
+          </div>
+          <div class="field" style="max-width:150px;">
+            <label>数え方</label>
+            <select id="mat-bulk-buyunit"></select>
           </div>
           <div class="field" style="max-width:150px;">
             <label>価格の更新</label>
@@ -2624,6 +2632,11 @@
         <label>価格（税込）</label>
         <div class="mm-yen"><input id="mm-price" type="number" min="0" step="any" placeholder="956"><span>円</span></div>
       </div>
+    </div>
+    <div class="field">
+      <label>数え方（買うときの1つ分）</label>
+      <div class="mm-bu"><input id="mm-buyunit" type="text" placeholder="袋・箱・本など"><span id="mm-buyunit-eq" class="mm-bu-eq"></span></div>
+      <div class="tag-chips mm-bu-chips" id="mm-buyunit-chips"></div>
     </div>
     <div class="field">
       <label>1単位あたりの単価（自動計算）</label>
@@ -4494,7 +4507,7 @@
       var k = kindOf(m);
       var lab = m.costLabel || costLabelsFor(k)[0] || '（品目なし）';
       var cat = m.category || '（カテゴリなし）';
-      items.push({key:'m:' + m.id, kind:'m', sec:'mat', label:lab, mkind:k, grp:groupOf(m.category), group:cat, name:m.name, mid:m.id,
+      items.push({key:'m:' + m.id, kind:'m', sec:'mat', label:lab, mkind:k, grp:groupOf(m.category), group:cat, name:m.name, mid:m.id, bu:String(m.buyUnit || '').trim(),
         upd: m.noUpdate ? '' : String(m.priceUpdatedAt || ''),
         unit: m.unit || '', pack: Number(m.qty) || 0, packPrice: (Number(m.price) || 0) * (Number(m.unitPrice) ? matUnitPrice(m) / Number(m.unitPrice) : 1), cost: matUnitPrice(m)});
     });
@@ -4552,14 +4565,14 @@
       inHtml = '<input type="number" min="0" step="any" inputmode="decimal" data-f="n" value="'+(c.n != null ? c.n : '')+'"'+dis+'>' + escapeHtml(it.unit);
     } else {
       // 袋・箱で数える欄は、原材料マスタの容量・単位（買うときの1つ分）で出す。1つ分が1単位なら欄は1つだけ
-      var packTxt = fmtNum(it.pack) + escapeHtml(it.unit);
+      var packTxt = escapeHtml(packAmountTxt(it.pack, it.unit));
       var showPacks = it.pack && (it.pack !== 1 || c.packs != null);
       var old = '';
       if(it.upd && it.upd.slice(0, 4) !== String(stYear)) old = '<span class="st-old">値段の更新 ' + escapeHtml(fmtYm(it.upd)) + '</span>';
-      costTxt = ((it.pack && it.pack !== 1) ? packTxt + ' ' + fmtYen(it.packPrice) + '（¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit) + '）'
-        : '¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit)) + old;
-      inHtml = (showPacks ? '<input type="number" min="0" step="any" inputmode="decimal" data-f="packs" value="'+(c.packs != null ? c.packs : '')+'"'+dis+'>× ' + packTxt + ' ＋ ' : '') +
-        '<input type="number" min="0" step="any" inputmode="decimal" data-f="loose" value="'+(c.loose != null ? c.loose : '')+'"'+dis+'>' + escapeHtml(it.unit || '') + (showPacks ? '（ばら）' : '');
+      costTxt = ((it.pack && it.pack !== 1) ? (it.bu ? '1' + escapeHtml(it.bu) + ' ' : '') + packTxt + ' ' + fmtYen(it.packPrice) + '（¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.unit) + '）'
+        : '¥' + fmtNum(stUnitCost(it, st), 2) + ' / ' + escapeHtml(it.bu || it.unit)) + old;
+      inHtml = (showPacks ? '<input type="number" min="0" step="any" inputmode="decimal" data-f="packs" value="'+(c.packs != null ? c.packs : '')+'"'+dis+'>' + (it.bu ? escapeHtml(it.bu) + '（' + packTxt + '）' : '× ' + packTxt) + ' ＋ ' : '') +
+        '<input type="number" min="0" step="any" inputmode="decimal" data-f="loose" value="'+(c.loose != null ? c.loose : '')+'"'+dis+'>' + escapeHtml(showPacks ? (it.unit || '') : (it.bu || it.unit || '')) + (showPacks ? '（ばら）' : '');
     }
     if(sk) inHtml = '棚卸ししない';
     var skBtn = st.locked ? '<span class="st-sk"></span>' : '<button type="button" class="btn btn-sm btn-ghost st-sk">'+(sk ? '数える' : '棚卸ししない')+'</button>';
@@ -10685,8 +10698,9 @@
     var role = document.getElementById('mat-bulk-role').value;
     var evAdd = document.getElementById('mat-bulk-event').value;
     var noUp = document.getElementById('mat-bulk-noupdate').value;
+    var bu = document.getElementById('mat-bulk-buyunit').value;
     var find = document.getElementById('mat-bulk-find').value, repl = document.getElementById('mat-bulk-repl').value;
-    if(!kind && !grp && !cat && !sup && !costLabel && !role && !evAdd && !noUp && !find){ showToast('変更する項目を選んでください'); return; }
+    if(!kind && !grp && !cat && !sup && !costLabel && !role && !evAdd && !noUp && !bu && !find){ showToast('変更する項目を選んでください'); return; }
     if(!state.dbxReady){ showToast('Dropboxに接続されていません'); return; }
     var touchedCats = {};
     ids.forEach(function(id){
@@ -10712,6 +10726,7 @@
         else { var es = giftEventsOf(m).slice(); if(es.indexOf(evAdd) < 0) es.push(evAdd); m.giftEvents = es; m.giftUse = true; }
       }
       if(noUp) m.noUpdate = noUp === '1';
+      if(bu) m.buyUnit = bu === '__clear__' ? '' : bu;
       if(find && m.name && m.name.indexOf(find) >= 0){
         var nn = m.name.split(find).join(repl).trim();
         if(nn && nn !== m.name){ renameMaterialEverywhere(m.name, nn); m.name = nn; }
@@ -10730,7 +10745,7 @@
     document.getElementById('mat-bulk-category-select').value = '';
     document.getElementById('mat-bulk-category').value = '';
     document.getElementById('mat-bulk-category').hidden = true;
-    ['mat-bulk-supplier-select', 'mat-bulk-costlabel', 'mat-bulk-role', 'mat-bulk-event', 'mat-bulk-noupdate', 'mat-bulk-find', 'mat-bulk-repl', 'mat-bulk-supplier'].forEach(function(id){ document.getElementById(id).value = ''; });
+    ['mat-bulk-supplier-select', 'mat-bulk-costlabel', 'mat-bulk-role', 'mat-bulk-event', 'mat-bulk-noupdate', 'mat-bulk-buyunit', 'mat-bulk-find', 'mat-bulk-repl', 'mat-bulk-supplier'].forEach(function(id){ document.getElementById(id).value = ''; });
     document.getElementById('mat-bulk-supplier').hidden = true;
     state.materials.sort(function(a, b){ return (a.name || '').localeCompare(b.name || '', 'ja'); });
     rebuildMaterialIndex();
@@ -11266,6 +11281,35 @@
   document.getElementById('material-usedstale-only').addEventListener('change', renderMaterialTable);
   document.getElementById('material-search').addEventListener('input', debounce(renderMaterialTable, 150));
 
+  // ---- 数え方（買うときの1つ分：袋・箱・本など）。棚卸しで「□ 袋（450g）」と数える ----
+  var BUY_UNITS = ['個', '袋', '箱', '本', '缶', 'パック', '瓶', 'ケース', '枚'];
+  // 容量の見せ方：25000g は 25kg、2000ml は 2L（計算はいつも g・ml のまま）
+  function packAmountTxt(q, u){
+    q = Number(q) || 0; u = u || '';
+    if(u === 'g' && q >= 1000 && Math.round(q / 10) * 10 === q) return fmtNum(q / 1000) + 'kg';
+    if((u === 'ml' || u === 'mL') && q >= 1000 && Math.round(q / 10) * 10 === q) return fmtNum(q / 1000) + 'L';
+    return fmtNum(q) + u;
+  }
+  function mmBuyUnitUpd(){
+    var v = document.getElementById('mm-buyunit').value.trim();
+    var q = parseFloat(document.getElementById('mm-qty').value) || 0, u = document.getElementById('mm-unit').value.trim() || 'g';
+    document.getElementById('mm-buyunit-eq').textContent = (v && q) ? '1' + v + ' ＝ ' + packAmountTxt(q, u) : '';
+    document.getElementById('mm-buyunit-chips').innerHTML = BUY_UNITS.map(function(w){
+      return '<button type="button" class="tag-chip'+(w === v ? ' on' : '')+'" data-bu="'+escapeHtml(w)+'">'+escapeHtml(w)+'</button>';
+    }).join('');
+  }
+  document.getElementById('mm-buyunit-chips').addEventListener('click', function(e){
+    var c = e.target.closest('.tag-chip'); if(!c) return;
+    var inp = document.getElementById('mm-buyunit');
+    inp.value = inp.value.trim() === c.dataset.bu ? '' : c.dataset.bu;   // もう一度押すと消す
+    mmBuyUnitUpd();
+  });
+  ['mm-buyunit', 'mm-qty', 'mm-unit'].forEach(function(id){ document.getElementById(id).addEventListener('input', mmBuyUnitUpd); });
+  (function(){
+    var sel = document.getElementById('mat-bulk-buyunit');
+    sel.innerHTML = '<option value="">変更しない</option>' + BUY_UNITS.map(function(w){ return '<option value="'+escapeHtml(w)+'">'+escapeHtml(w)+'</option>'; }).join('') + '<option value="__clear__">消す</option>';
+  })();
+
   // ---- material add/edit modal ----
   var materialModalEditId = null;
   var materialModalOnSaved = null;
@@ -11328,6 +11372,8 @@
     document.getElementById('mm-fetched').hidden = true;
     document.getElementById('mm-qty').value = material && material.qty!=null ? material.qty : '';
     document.getElementById('mm-unit').value = material ? (material.unit||'g') : 'g';
+    document.getElementById('mm-buyunit').value = (material && material.buyUnit) || '';
+    mmBuyUnitUpd();
     document.getElementById('mm-price').value = material && material.price!=null ? material.price : '';
     fillPickOrNew(document.getElementById('mm-supplier-select'), document.getElementById('mm-supplier'), allSuppliers(), 'なし（えらぶ）', material ? (material.supplier || '').trim() : '');
     document.getElementById('mm-category').value = material ? (material.category||'') : (prefillCategory || '');
@@ -11980,6 +12026,7 @@
     data.yomi = document.getElementById('mm-yomi').value.trim();
     data.buyUrl = normalizeUrl(document.getElementById('mm-buyurl').value) || '';
     data.noUpdate = !!document.getElementById('mm-noupdate').checked;
+    data.buyUnit = document.getElementById('mm-buyunit').value.trim();
     data.kind = mmKind;
     data.costLabel = document.getElementById('mm-cost-label').value || costLabelsFor(mmKind)[0] || '';
     if(hasNutrition && mmKind === 'food'){ if(mmNutriSrc) nutrition.src = mmNutriSrc; data.nutrition = nutrition; }
