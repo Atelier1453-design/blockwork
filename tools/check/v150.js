@@ -10,13 +10,18 @@ for(const vp of [{width:1180,height:820},{width:820,height:1180}]){
   cats.forEach(([c,k,u,q,pr])=>{for(let i=0;i<5;i++){n++;ms.push({id:'mx'+n,name:c+'の材料'+(i+1)+(i==2?'（とても長い名前のもの・業務用サイズ）':''),unit:u,qty:q,price:pr+i*10,unitPrice:(pr+i*10)/q,category:c,kind:k,priceUpdatedAt:(i%3==0?'2025-03':'2026-06')});}});
   st.materials=st.materials.concat(ms);st.stocktakes={};});
  await p.evaluate(()=>document.getElementById('btn-open-stocktake').click());await p.waitForTimeout(600);
- await p.evaluate(()=>[...document.querySelectorAll('#st-tabs .st-tab')].find(x=>x.dataset.tab==='mat').click());await p.waitForTimeout(300);
- await p.click('#st-open-all');await p.waitForTimeout(200);
+ const TAB=async t=>{await p.evaluate(t=>[...document.querySelectorAll('#st-tabs .st-tab')].find(x=>x.dataset.tab===t).click(),t);await p.waitForTimeout(300);await p.click('#st-open-all');await p.waitForTimeout(200);};
+ await TAB('food');
+ const tb=await p.evaluate(()=>({tabs:[...document.querySelectorAll('#st-tabs .st-tab b')].map(x=>x.textContent),chips:[...document.querySelectorAll('#st-chips .cat-chip')].map(x=>x.textContent)}));
+ console.log(JSON.stringify(tb));ng(tb.tabs.join()==='製品,仕掛品,原材料,資材','4つのタブ');ng(!tb.chips.some(c=>/袋|箱|リボン/.test(c))&&tb.chips.length===3,'原材料のチップだけ');
+ const 乳=await p.evaluate(()=>[...document.querySelectorAll('details.st-group')].find(d=>d.dataset.g.endsWith('/乳製品')).querySelector('.st-in').textContent);
+ await TAB('sup');
  const G=k=>`details.st-group[data-g$="/${k}"]`;
  // 袋・箱の欄
  const t=await p.evaluate(()=>{const g=k=>[...document.querySelectorAll('details.st-group')].find(d=>d.dataset.g.endsWith('/'+k));
-  return {乳:g('乳製品').querySelector('.st-in').textContent, 箱:g('箱').querySelector('.st-in').textContent, 箱の値段:g('箱').querySelector('.st-cost').textContent, 袋の字:document.getElementById('st-list').textContent.includes('袋・箱')};});
- console.log(JSON.stringify(t));
+  return {箱:g('箱').querySelector('.st-in').textContent, 箱の値段:g('箱').querySelector('.st-cost').textContent, 袋の字:document.getElementById('st-list').textContent.includes('袋・箱')};});
+ t.乳=乳;console.log(JSON.stringify(t));
+ await TAB('food');
  ng(t.乳.includes('× 450g')&&t.乳.includes('（ばら）'),'容量で出す');ng(t.箱==='個','1つ分が1単位なら欄は1つ');ng(!/1個 ￥/.test(t.箱の値段),'同じ値段を2回出さない');ng(!t.袋の字,'袋・箱の字');
  // チョコレートを全部数える（0 も数えた）・1つは棚卸ししない
  const nrow=await p.locator(G('チョコレート')+' .st-row').count();
@@ -34,7 +39,7 @@ for(const vp of [{width:1180,height:820},{width:820,height:1180}]){
  const nx=await p.evaluate(()=>{const s=document.getElementById('st-year');const o=document.createElement('option');o.value='2027';s.appendChild(o);s.value='2027';s.dispatchEvent(new Event('change'));
   const k=Object.keys(window.__debug.state.stocktakes['2027'].skip).length;s.value='2026';s.dispatchEvent(new Event('change'));return k;});
  ng(nx===1,'次の年に引きつぐ');
- await p.evaluate(()=>[...document.querySelectorAll('#st-tabs .st-tab')].find(x=>x.dataset.tab==='mat').click());await p.click('#st-open-all');await p.waitForTimeout(200);
+ await TAB('food');
  // 名前の折れ方：長い名前は2行までで、切れ目のよい所だけ
  const wr=await p.evaluate(()=>[...document.querySelectorAll('#st-list .st-nm')].filter(x=>x.textContent.includes('とても')).map(x=>{const rg=document.createRange();const lines=[];
    const tn=[];const tw=document.createTreeWalker(x,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode())tn.push(n);
@@ -42,6 +47,7 @@ for(const vp of [{width:1180,height:820},{width:820,height:1180}]){
  const okBreak=wr.every(ls=>ls.slice(0,-1).every(l=>/[のと・）)]$/.test(l)||ls[ls.indexOf(l)+1].startsWith('（')));
  console.log('名前の行', JSON.stringify(wr.slice(0,2)));ng(okBreak,'名前の折れ目');
  // チップで飛ぶ・止まる
+ await TAB('sup');
  await p.evaluate(()=>[...document.querySelectorAll('#st-chips .cat-chip')].find(c=>c.textContent.startsWith('リボン')).click());await p.waitForTimeout(400);
  const j=await p.evaluate(()=>{const bar=document.getElementById('st-sticky');const B=bar.getBoundingClientRect();const d=[...document.querySelectorAll('details.st-group')].find(d=>d.dataset.g.endsWith('/リボン'));const tg=(d.previousElementSibling&&d.previousElementSibling.classList.contains('st-label'))?d.previousElementSibling:d;
   return {top:Math.round(B.top),bot:Math.round(B.bottom),t:Math.round(tg.getBoundingClientRect().top),stuck:bar.classList.contains('is-stuck')};});
